@@ -24,6 +24,19 @@
 - Commits: no `Co-Authored-By` lines (user's global instruction). Work on branch `hello-world-scaffold`.
 - iOS and CI are out of scope; they become GitHub issues in Task 5.
 
+## Board Tracking
+
+Each task has a story on https://github.com/users/mikeciav/projects/1, all sub-issues of #1. Move a story to **In progress** when starting its task and **Done** when its task is complete; put `Refs #N` in that task's commits.
+
+| Task | Story |
+|---|---|
+| Design + plan (complete) | #2 |
+| 1. Toolchain | #3 |
+| 2. Project skeleton | #4 |
+| 3. Main scene | #5 |
+| 4. Android deploy | #6 |
+| 5. README + follow-ups | #7 |
+
 ## Review Focus
 
 1. **One physical tap must count exactly once.** With Godot's default `emulate_mouse_from_touch`, a touch produces both `InputEventScreenTouch` and an emulated left `InputEventMouseButton`; handling both would double-count. Pinned in Task 3 (raw touch ignored, press counts once).
