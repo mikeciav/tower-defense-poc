@@ -9,6 +9,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_expect_setting("application/config/name", "Tower Defense POC")
+	_expect_setting("application/run/main_scene", "res://scenes/main.tscn")
 	_expect_setting("display/window/size/viewport_width", 1280)
 	_expect_setting("display/window/size/viewport_height", 720)
 	_expect_setting("display/window/stretch/mode", "canvas_items")
