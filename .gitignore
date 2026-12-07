@@ -1,0 +1,9 @@
+# Godot cache and per-machine export credentials
+.godot/
+# Build output
+build/
+*.apk
+*.aab
+# Gradle build template (not used yet)
+android/
+.DS_Store
