@@ -37,4 +37,6 @@ Override with `ANDROID_SDK=`, `JAVA_SDK=`, `KEYSTORE=` if your paths differ. The
     make check     # headless tests
     make android   # build debug APK, install on the connected phone, launch it
 
+`make android` installs only for Android user 0, the phone's personal profile. Plain `adb install` would also put the app in a Work profile, so always pass `--user` when using adb directly.
+
 Or open the project in Godot and click the Android icon in the top-right toolbar (one-click deploy).
