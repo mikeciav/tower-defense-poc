@@ -1,7 +1,7 @@
 # Knowledge Base — Design
 
 **Date:** 2026-12-07
-**Status:** Draft, awaiting review
+**Status:** Approved and implemented (#14)
 
 ## Intent
 
