@@ -42,3 +42,14 @@ Override with `ANDROID_SDK=`, `JAVA_SDK=`, `KEYSTORE=` if your paths differ. The
 Or open the project in Godot and click the Android icon in the top-right toolbar (one-click deploy).
 
 One-click deploy only stays out of a Work profile because `tools/setup-godot-android.sh` turns on Godot's `export/android/force_system_user` editor setting. Run that script before using the button.
+
+## Branch protection on `main`
+
+A repository ruleset, "Protect main" (Settings → Rules → Rulesets), enforces:
+
+- Changes reach `main` only through a pull request with 1 approving review.
+- Approvals are dismissed when new commits are pushed.
+- Force pushes and deleting `main` are blocked.
+- The Repository admin role can bypass the rules for pull requests only. The admin can merge a PR without an approval by ticking "Merge without waiting for requirements to be met", but cannot push directly to `main`.
+
+Claude works through `gh` as the repo admin, so every PR has the admin as its author. GitHub never counts an author's approval of their own PR, so in practice every merge uses the admin bypass. GitHub cannot stop Claude from using it either: **Claude never merges PRs, pushes to `main` or uses the bypass**. Only the owner merges.
