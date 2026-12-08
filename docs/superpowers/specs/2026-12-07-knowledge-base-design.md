@@ -104,7 +104,7 @@ Initial pages, grouped by part. Final titles and order are decided in the backfi
 - **Missing voice skill.** The project skill names `write-like-mike` and tells Claude to use it for all wiki prose. If it isn't available (another machine, CI), Claude stops and tells the owner rather than writing in a generic style. The skill's name appearing in the public repo is fine; its contents never do. *(Claude's call)*
 - **Permalinks** pin to commit SHAs that are on `origin/main`, never to unmerged branches. After each wiki push, Claude checks every permalink on the changed pages with an HTTP request and fixes any that don't return 200. This check is a session step, not committed tooling. *(Claude's call)*
 - **Backfill scope.** Every candidate in the table is used by the current scaffold. Drop a candidate if it turns out not to be, and add any concept the table missed. It stays one story unless it grows past about 15 pages. *(Claude's call)*
-- **The repo `CLAUDE.md` is new and minimal:** the wiki acceptance criterion plus the board-tracking rule. Personal details (such as the phone's Work profile) stay in Claude's private memory, not the public repo. *(Claude's call)*
+- **The repo `CLAUDE.md` is new and minimal:** the wiki acceptance criterion plus the board-tracking rule. Personal details about the owner's devices stay in Claude's private memory, not the public repo. *(Claude's call)*
 
 ## Left to the builder
 

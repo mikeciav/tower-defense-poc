@@ -11,6 +11,10 @@ The wiki teaches the project owner, a backend developer new to game and mobile d
 
 **Invoke the `write-like-mike` skill for all wiki prose.** If that skill isn't available (another machine, CI), stop and tell the owner. Don't fall back to a generic style.
 
+## Privacy
+
+The wiki and repo are public. **Never include personal details about the owner's devices, accounts or machine** (for example, which phone they use or how it's set up). Explain device behavior in general terms ("on phones that have a Work profile..."), never as something that happened to the owner.
+
 ## Workflow
 
 1. Clone the wiki into the session scratchpad:
