@@ -75,6 +75,9 @@ grep -oh '](\([A-Z][A-Za-z0-9-]*\))' *.md | sed 's/](\(.*\))/\1/' | sort -u | wh
 for f in *.md; do awk '/^```/{c=!c;next} !c' "$f" | grep -inwE "we|us|our|ours|ourselves|let's" | sed "s|^|$f:|"; done
 # Every permalink resolves
 grep -oh 'https://github.com/mikeciav/tower-defense-poc/blob/[^) ]*' *.md | sort -u | while read u; do c=$(curl -s -o /dev/null -w '%{http_code}' "${u%%#*}"); [ "$c" = 200 ] || echo "BAD $c $u"; done
+# Every permalink's last line exists at that commit (set REPO to your clone of this repo)
+REPO=~/code/tower-defense-poc
+grep -oh 'https://github.com/mikeciav/tower-defense-poc/blob/[^) ]*#L[0-9L-]*' *.md | sort -u | while read u; do r=${u#*/blob/}; sha=${r%%/*}; file=${r#*/}; file=${file%%#*}; last=${u##*L}; n=$(git -C "$REPO" show "$sha:$file" | wc -l); [ "$last" -le "$n" ] || echo "PAST EOF ($n lines): $u"; done
 ```
 
-Also check that each permalink's last line number (`#L<b>`) is no larger than the file's line count at that SHA: `git show <sha>:<path> | wc -l`.
+Note: don't name a shell variable `path` in these loops. In zsh it's tied to `PATH`, and every command after it fails with "command not found".
