@@ -59,7 +59,7 @@ Godot 4 stores sensitive export values (keystore passwords) in `.godot/export_cr
 
 ## Deploy Flow
 
-1. **Editor one-click deploy:** with the Pixel connected over USB and USB debugging enabled, click the Android icon in Godot's top-right toolbar; Godot exports, installs, and launches the app.
+1. **Editor one-click deploy:** with the Pixel connected over USB and USB debugging enabled, click the Android icon in Godot's top-right toolbar; Godot exports, installs, and launches the app. Requires the `export/android/force_system_user` editor setting (set by `tools/setup-godot-android.sh`) so it installs for the personal profile only.
 2. **CLI:** `make android` exports a debug APK to `build/android/` using Godot headless, then runs `adb install -r` and launches the app's activity.
 
 The developer must enable Developer Options and USB debugging on the Pixel and accept the "Allow USB debugging" prompt; this is the only manual step.

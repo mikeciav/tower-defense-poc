@@ -31,3 +31,6 @@ set_key "export/android/java_sdk_path" "\"$JAVA_SDK\""
 set_key "export/android/debug_keystore" "\"$KEYSTORE\""
 set_key "export/android/debug_keystore_user" "\"androiddebugkey\""
 set_key "export/android/debug_keystore_pass" "\"android\""
+# One-click deploy otherwise runs a plain `adb install`, which also installs into
+# a Work profile. This makes it install and launch for the personal user (0) only.
+set_key "export/android/force_system_user" "true"
