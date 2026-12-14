@@ -5,6 +5,7 @@ func run_tests() -> void:
 	_expect_setting("application/config/name", "Tower Defense POC")
 	_expect_setting("application/run/main_scene", "res://scenes/main.tscn")
 	_expect_setting("application/config/icon", "res://icon.svg")
+	_expect_setting("application/config/quit_on_go_back", false)  # main.gd handles Back
 	_expect_setting("display/window/size/viewport_width", 720)
 	_expect_setting("display/window/size/viewport_height", 1280)
 	_expect_setting("display/window/stretch/mode", "canvas_items")

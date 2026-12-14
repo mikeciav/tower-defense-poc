@@ -16,5 +16,6 @@ var tower_damage: int = 1
 var tower_range: float = 1.5      # tiles, center to center
 var tower_cooldown: float = 1.0   # seconds between shots
 
+# 9 x 12 fills the screen. For a bigger board, also shrink BoardView.TILE_SIZE.
 var columns: int = 9
 var rows: int = 12

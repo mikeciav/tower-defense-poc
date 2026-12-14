@@ -38,6 +38,10 @@ static func screen_inset(safe_area: Rect2i, window_size: Vector2i, viewport_heig
 	return maxf(0.0, inset * viewport_height / window_size.y)
 
 
+func close_menu() -> void:
+	%TowerMenu.close()
+
+
 func _open_tower_menu(tile: Vector2i) -> void:
 	var board: BoardView = %BoardView
 	var anchor := board.get_global_transform() * board.tile_center(tile)

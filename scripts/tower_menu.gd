@@ -31,8 +31,10 @@ func close() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	# Close when the finger lifts, not when it lands. A tap arrives as a click and then again
+	# as a touch, so closing on the press would let the touch half press a button underneath.
 	var click := event as InputEventMouseButton
-	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+	if click and not click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		close()
 
 

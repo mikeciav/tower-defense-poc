@@ -1,8 +1,10 @@
 extends "res://tests/support/headless_test.gd"
-## Taps go through the viewport, so mouse filters and overlapping controls are really exercised.
+## Taps go through the real input path, as a mouse and as a finger. A finger reaches the game
+## twice, as a touch and as an emulated click, so the two can behave differently.
 
 const TILE := Vector2i(0, 3)
 
+var _by_touch := false
 var _main: Control
 var _game: Game
 var _board: BoardView
@@ -11,6 +13,13 @@ var _button: Button
 
 
 func run_tests() -> void:
+	for by_touch in [false, true]:
+		_by_touch = by_touch
+		print("-- by %s" % ("touch" if by_touch else "mouse"))
+		await _run_all()
+
+
+func _run_all() -> void:
 	await _test_tap_opens_menu()
 	await _test_buying_builds_tower()
 	await _test_double_tap_buys_once()
@@ -19,6 +28,7 @@ func run_tests() -> void:
 	await _test_blocked_tile_is_grey_and_dead()
 	await _test_no_building_during_wave()
 	await _test_menu_stays_on_screen()
+	await _test_back_closes_menu_and_keeps_game()
 
 
 func _test_tap_opens_menu() -> void:
@@ -108,6 +118,16 @@ func _test_menu_stays_on_screen() -> void:
 		_menu.close()
 
 
+func _test_back_closes_menu_and_keeps_game() -> void:
+	await _open_game()
+	await _tap_tile(TILE)
+	root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	expect(not _menu.visible, "Back closes the menu")
+	root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await process_frame
+	expect(_main.game_screen != null, "Back doesn't throw the game away")
+
+
 func _open_game(coins: int = 50) -> void:
 	if _main:
 		_main.free()
@@ -133,10 +153,20 @@ func _tap_tile(tile: Vector2i) -> void:
 
 func _tap(at: Vector2) -> void:
 	for pressed in [true, false]:
-		var event := InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT
-		event.pressed = pressed
-		event.position = at
-		event.global_position = at
-		root.push_input(event, true)
+		Input.parse_input_event(_press(root.get_final_transform() * at, pressed))
+		await process_frame
 	await process_frame
+
+
+func _press(at: Vector2, pressed: bool) -> InputEvent:
+	if _by_touch:
+		var touch := InputEventScreenTouch.new()
+		touch.position = at
+		touch.pressed = pressed
+		return touch
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = at
+	click.global_position = at
+	click.pressed = pressed
+	return click
