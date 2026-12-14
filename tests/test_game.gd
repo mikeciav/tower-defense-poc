@@ -22,11 +22,11 @@ func run_tests() -> void:
 func _test_defaults() -> void:
 	var game := Game.new()
 	expect_eq(game.lives, 5, "default lives")
-	expect_eq(game.coins, 50, "default coins")
+	expect_eq(game.coins, 70, "default coins")
 	expect_eq(game.wave, 1, "default wave")
 	expect_eq(game.phase, Game.Phase.BUILDING, "default phase")
 	expect_eq(game.config.tower_damage, 10, "default tower damage")
-	expect_eq(game.config.waves.size(), 5, "five waves")
+	expect_eq(game.config.waves.size(), 10, "ten waves")
 
 
 func _test_building_spends_coins() -> void:
@@ -44,14 +44,14 @@ func _test_building_spends_coins() -> void:
 func _test_refused_tile_costs_nothing() -> void:
 	var game := Game.new()
 	expect(not game.build_tower(game.board.start), "start tile is refused")
-	expect_eq(game.coins, 50, "refusal is free")
+	expect_eq(game.coins, 70, "refusal is free")
 
 
 func _test_same_tile_twice() -> void:
 	var game := Game.new()
 	game.build_tower(Vector2i(0, 3))
 	expect(not game.build_tower(Vector2i(0, 3)), "occupied tile is refused")
-	expect_eq(game.coins, 40, "paid once")
+	expect_eq(game.coins, 60, "paid once")
 
 
 func _test_no_building_during_wave() -> void:
@@ -77,7 +77,7 @@ func _test_round_pays_and_moves_on() -> void:
 	expect_eq(game.phase, Game.Phase.BUILDING, "building again")
 	expect_eq(game.wave, 2, "next wave")
 	expect_eq(game.lives, 3, "two leaks")
-	expect_eq(game.coins, 80, "round reward paid")
+	expect_eq(game.coins, 100, "round reward paid")
 	expect(game.creeps.is_empty(), "no creeps left")
 
 
@@ -97,7 +97,7 @@ func _test_doing_nothing_loses() -> void:
 	_play_wave(game)
 	expect_eq(game.phase, Game.Phase.LOST, "lost")
 	expect_eq(game.lives, 0, "no lives left")
-	expect_eq(game.coins, 50, "losing pays nothing")
+	expect_eq(game.coins, 70, "losing pays nothing")
 	game.advance(60.0)
 	expect(not game.start_wave(), "no more waves after losing")
 	expect_eq(game.lives, 0, "lives stay at zero")
@@ -111,7 +111,7 @@ func _test_surviving_wins() -> void:
 		_play_wave(game)
 	expect_eq(game.phase, Game.Phase.WON, "won")
 	expect_eq(game.lives, 2, "three leaks")
-	expect_eq(game.coins, 110, "only the first two rounds pay")
+	expect_eq(game.coins, 130, "only the first two rounds pay")
 	expect_eq(game.wave, 3, "still on the last wave")
 	expect_eq(_results, [true] as Array[bool], "reported the win once")
 

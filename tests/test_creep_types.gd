@@ -9,6 +9,7 @@ func run_tests() -> void:
 	_test_fast_creep_overtakes()
 	_test_every_type_has_its_own_picture()
 	_test_health_left()
+	_test_later_waves_are_tougher()
 
 
 func _test_default_types() -> void:
@@ -19,13 +20,13 @@ func _test_default_types() -> void:
 	expect_eq(normal.hp, 50, "normal health")
 	expect_eq(tough.hp, normal.hp * 2, "tough has twice the health")
 	expect(tough.speed < normal.speed, "tough is slower")
-	expect(fast.hp < normal.hp, "fast has less health")
+	expect_eq(fast.hp, 35, "fast takes 4 hits")
 	expect_eq(fast.speed, normal.speed * 2.5, "fast is 2.5x as fast")
 
 
 func _test_default_waves() -> void:
 	var config := GameConfig.new()
-	expect_eq(config.waves.size(), 5, "five waves")
+	expect_eq(config.waves.size(), 10, "ten waves")
 	var used := {}
 	for wave in config.waves:
 		used.merge(wave)
@@ -79,6 +80,24 @@ func _test_health_left() -> void:
 	expect_eq(creep.health_left(), 1.0, "full health")
 	game.advance(0.1)
 	expect_eq(game.creeps[0].health_left(), 0.9, "one hit of 10 from 100")
+
+
+func _test_later_waves_are_tougher() -> void:
+	var game := Game.new()
+	var config := game.config
+	config.waves = normal_waves([1, 1, 1, 1])
+	config.lives = 100
+	game.lives = 100
+	config.growth_starts_after = 2
+	config.health_growth = 0.5
+	var seen: Array[int] = []
+	for i in 4:
+		game.start_wave()
+		game.advance(0.1)
+		seen.append(game.creeps[0].hp)
+		expect_eq(game.creeps[0].health_left(), 1.0, "a tougher creep still starts at full health")
+		game.advance(60.0)
+	expect_eq(seen, [50, 50, 75, 100] as Array[int], "half of the base health more for each wave after the second")
 
 
 func _game(wave: Dictionary) -> Game:

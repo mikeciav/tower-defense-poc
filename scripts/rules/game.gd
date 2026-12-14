@@ -103,8 +103,12 @@ func _let_creep_enter() -> void:
 	_next_creep_in -= STEP
 	if _next_creep_in <= 0.0:
 		var type: String = _creeps_to_enter.pop_front()
-		creeps.append(Creep.new(type, config.creep_types[type]))
+		creeps.append(Creep.new(type, config.creep_types[type], _health_scale()))
 		_next_creep_in += config.creep_interval
+
+
+func _health_scale() -> float:
+	return 1.0 + config.health_growth * maxi(0, wave - config.growth_starts_after)
 
 
 func _move_creeps() -> void:

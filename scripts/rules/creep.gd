@@ -9,10 +9,10 @@ var distance: float = 0.0  # tiles walked along the route
 var _max_hp: int
 
 
-func _init(type_name: String, stats: CreepType) -> void:
+func _init(type_name: String, stats: CreepType, health_scale: float = 1.0) -> void:
 	type = type_name
-	hp = stats.hp
-	_max_hp = stats.hp
+	hp = roundi(stats.hp * health_scale)
+	_max_hp = hp
 	speed = stats.speed
 
 

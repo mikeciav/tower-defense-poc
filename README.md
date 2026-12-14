@@ -12,6 +12,6 @@ Or open the folder in Godot 4.7 and press F5 to run on desktop.
 
 ## How to play
 
-Creeps walk from the blue square to the orange one. Between waves, tap a square to buy a tower and build a maze they have to walk around. Survive 5 waves without losing all 5 lives.
+Creeps walk from the blue square to the orange one. Between waves, tap a square to buy a tower and build a maze they have to walk around. Survive 10 waves without losing all 5 lives.
 
 Every number worth tweaking (costs, wave sizes, tower range and so on) is in [scripts/rules/game_config.gd](scripts/rules/game_config.gd).

@@ -28,7 +28,7 @@ func _test_play_shows_hud() -> void:
 	expect(not _main.home.visible, "home is hidden")
 	expect_eq(_text("%WaveLabel"), "Wave 1/5", "wave label")
 	expect_eq(_text("%LivesLabel"), "Lives 5", "lives label")
-	expect_eq(_text("%CoinsLabel"), "Coins 50", "coins label")
+	expect_eq(_text("%CoinsLabel"), "Coins 70", "coins label")
 	expect_eq(_text("%StartButton"), "Start wave 1", "start button")
 
 
@@ -44,7 +44,7 @@ func _test_start_button_hides_during_wave() -> void:
 	expect_eq(button.text, "Start wave 2", "next wave")
 	expect_eq(_text("%WaveLabel"), "Wave 2/3", "wave label moves on")
 	expect_eq(_text("%LivesLabel"), "Lives 4", "lives label updates")
-	expect_eq(_text("%CoinsLabel"), "Coins 80", "coins label updates")
+	expect_eq(_text("%CoinsLabel"), "Coins 100", "coins label updates")
 
 
 func _test_loss_returns_home() -> void:
@@ -81,7 +81,7 @@ func _test_second_game_is_fresh() -> void:
 	expect_eq(second.towers.size(), 0, "no towers carried over")
 	expect_eq(_text("%WaveLabel"), "Wave 1/5", "wave reset")
 	expect_eq(_text("%LivesLabel"), "Lives 5", "lives reset")
-	expect_eq(_text("%CoinsLabel"), "Coins 50", "coins reset")
+	expect_eq(_text("%CoinsLabel"), "Coins 70", "coins reset")
 
 
 func _test_long_frame_is_capped() -> void:
