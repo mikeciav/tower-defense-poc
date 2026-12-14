@@ -1,7 +1,7 @@
 # Playable Mazing Loop - Design
 
 **Date:** 2026-12-13
-**Status:** Draft, awaiting review
+**Status:** Approved
 
 Items marked *(Claude's call)* were not decided by the owner. They are proposals to check while reading.
 
