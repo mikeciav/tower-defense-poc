@@ -7,10 +7,21 @@ var starting_coins: int = 50
 var tower_cost: int = 10
 var round_reward: int = 30        # coins for finishing a round
 
-var waves: Array[int] = [5, 8, 12]  # creeps in each wave
+# Health and speed (tiles per second). A new type also needs a picture in BoardView.CREEPS.
+var creep_types: Dictionary[String, CreepType] = {
+	"normal": CreepType.new(50, 2.0),
+	"tough": CreepType.new(100, 1.4),
+	"fast": CreepType.new(25, 5.0),
+}
+# How many of each type enter in each wave. They're mixed together evenly.
+var waves: Array[Dictionary] = [
+	{"normal": 5},
+	{"normal": 8},
+	{"normal": 6, "fast": 4},
+	{"normal": 6, "tough": 4},
+	{"normal": 6, "fast": 5, "tough": 5},
+]
 var creep_interval: float = 0.8   # seconds between creeps
-var creep_hp: int = 20
-var creep_speed: float = 2.0      # tiles per second
 
 var tower_damage: int = 10
 var tower_range: float = 1.5      # tiles, center to center

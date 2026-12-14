@@ -31,21 +31,21 @@ func _test_out_of_range_never_fires() -> void:
 
 func _test_cooldown_limits_shots() -> void:
 	var game := _game([1, 1, 1], [BESIDE])
-	game.config.creep_hp = 3
+	game.config.creep_types["normal"].hp = 3
 	_play_wave(game)
 	_expect_outcome(game, 4, 2, "3 HP creep")
 
 
 func _test_damage_adds_up() -> void:
 	var game := _game([1, 1, 1], [BESIDE])
-	game.config.creep_hp = 2
+	game.config.creep_types["normal"].hp = 2
 	_play_wave(game)
 	_expect_outcome(game, 5, 2, "2 HP creep")
 
 
 func _test_targets_creep_closest_to_exit() -> void:
 	var game := _game([2, 1, 1], [BESIDE])
-	game.config.creep_hp = 2
+	game.config.creep_types["normal"].hp = 2
 	game.config.creep_interval = 0.3
 	_play_wave(game)
 	_expect_outcome(game, 4, 2, "both shots hit the leading creep")
@@ -71,7 +71,9 @@ func _test_default_game_can_be_won() -> void:
 	for column in [
 			[Vector2i(5, 1), Vector2i(5, 3), Vector2i(5, 5), Vector2i(5, 7), Vector2i(5, 9)],
 			[Vector2i(3, 1), Vector2i(3, 3), Vector2i(3, 5)],
-			[Vector2i(3, 7), Vector2i(3, 9), Vector2i(5, 10)]]:
+			[Vector2i(3, 7), Vector2i(3, 9), Vector2i(5, 10)],
+			[Vector2i(5, 2), Vector2i(5, 4), Vector2i(5, 6)],
+			[Vector2i(3, 2), Vector2i(3, 4), Vector2i(3, 6)]]:
 		for tile in column:
 			expect(game.build_tower(tile), "can afford %s" % tile)
 		_play_wave(game)
@@ -80,8 +82,8 @@ func _test_default_game_can_be_won() -> void:
 
 func _game(waves: Array[int], tiles: Array[Vector2i]) -> Game:
 	var config := GameConfig.new()
-	config.waves = waves
-	config.creep_hp = 1
+	config.waves = normal_waves(waves)
+	config.creep_types["normal"].hp = 1
 	config.tower_damage = 1
 	var game := Game.new(config)
 	for tile in tiles:

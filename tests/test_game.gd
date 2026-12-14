@@ -25,9 +25,8 @@ func _test_defaults() -> void:
 	expect_eq(game.coins, 50, "default coins")
 	expect_eq(game.wave, 1, "default wave")
 	expect_eq(game.phase, Game.Phase.BUILDING, "default phase")
-	expect_eq(game.config.creep_hp, 20, "default creep HP")
 	expect_eq(game.config.tower_damage, 10, "default tower damage")
-	expect_eq(game.config.waves, [5, 8, 12] as Array[int], "default waves")
+	expect_eq(game.config.waves.size(), 5, "five waves")
 
 
 func _test_building_spends_coins() -> void:
@@ -148,7 +147,7 @@ func _test_time_stands_still_while_building() -> void:
 
 func _config(waves: Array[int]) -> GameConfig:
 	var config := GameConfig.new()
-	config.waves = waves
+	config.waves = normal_waves(waves)
 	return config
 
 

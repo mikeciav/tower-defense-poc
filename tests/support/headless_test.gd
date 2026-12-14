@@ -22,6 +22,14 @@ func expect_eq(actual: Variant, expected: Variant, message: String) -> void:
 	expect(actual == expected, "%s: expected %s, got %s" % [message, expected, actual])
 
 
+## Waves with only normal creeps, for tests that don't care about types.
+func normal_waves(counts: Array[int]) -> Array[Dictionary]:
+	var waves: Array[Dictionary] = []
+	for count in counts:
+		waves.append({"normal": count})
+	return waves
+
+
 func _run() -> void:
 	await run_tests()
 	if _failed:

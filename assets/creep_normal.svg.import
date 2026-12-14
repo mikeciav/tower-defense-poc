@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://pp2ispfeig73"
-path="res://.godot/imported/creep.svg-87cffd85e2d911cc7fe9cdce18181701.ctex"
+uid="uid://xlkyi33oytcm"
+path="res://.godot/imported/creep_normal.svg-36eb0fc35aee07d36cfb23989f5f0719.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/creep.svg"
-dest_files=["res://.godot/imported/creep.svg-87cffd85e2d911cc7fe9cdce18181701.ctex"]
+source_file="res://assets/creep_normal.svg"
+dest_files=["res://.godot/imported/creep_normal.svg-36eb0fc35aee07d36cfb23989f5f0719.ctex"]
 
 [params]
 

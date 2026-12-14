@@ -22,7 +22,7 @@ var towers: Array[Tower] = []
 var creeps: Array[Creep] = []
 
 var _unspent_time: float = 0.0  # less than one step, carried to the next advance()
-var _creeps_to_enter: int = 0
+var _creeps_to_enter: Array[String] = []  # their types, in order
 var _next_creep_in: float = 0.0
 
 
@@ -55,7 +55,7 @@ func start_wave() -> bool:
 		return false
 	phase = Phase.WAVE
 	_unspent_time = 0.0
-	_creeps_to_enter = config.waves[wave - 1]
+	_creeps_to_enter = _mix(config.waves[wave - 1])
 	_next_creep_in = 0.0
 	for tower in towers:
 		tower.cooldown_left = 0.0
@@ -72,29 +72,44 @@ func advance(seconds: float) -> void:
 		_unspent_time = 0.0
 
 
+## Spreads each type evenly through the wave: {"normal": 4, "tough": 2} becomes
+## normal, tough, normal, normal, tough, normal.
+func _mix(counts: Dictionary) -> Array[String]:
+	var entries: Array[Dictionary] = []
+	for type in counts:
+		for i in counts[type]:
+			entries.append({type = type, place = (i + 0.5) / counts[type], order = entries.size()})
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return a.order < b.order if is_equal_approx(a.place, b.place) else a.place < b.place)
+	var mixed: Array[String] = []
+	for entry in entries:
+		mixed.append(entry.type)
+	return mixed
+
+
 func _step() -> void:
 	_let_creep_enter()
 	_move_creeps()
 	if phase == Phase.LOST:
 		return
 	_fire_towers()
-	if _creeps_to_enter == 0 and creeps.is_empty():
+	if _creeps_to_enter.is_empty() and creeps.is_empty():
 		_finish_round()
 
 
 func _let_creep_enter() -> void:
-	if _creeps_to_enter == 0:
+	if _creeps_to_enter.is_empty():
 		return
 	_next_creep_in -= STEP
 	if _next_creep_in <= 0.0:
-		creeps.append(Creep.new(config.creep_hp))
-		_creeps_to_enter -= 1
+		var type: String = _creeps_to_enter.pop_front()
+		creeps.append(Creep.new(type, config.creep_types[type]))
 		_next_creep_in += config.creep_interval
 
 
 func _move_creeps() -> void:
 	for creep in creeps.duplicate():
-		creep.distance += config.creep_speed * STEP
+		creep.distance += creep.speed * STEP
 		if creep.distance >= board.route_length():
 			creeps.erase(creep)
 			_lose_life()

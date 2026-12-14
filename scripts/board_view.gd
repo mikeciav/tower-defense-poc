@@ -8,7 +8,11 @@ const TILE_SIZE := 76
 const SHOT_SECONDS := 0.1
 
 const TOWER := preload("res://assets/tower.svg")
-const CREEP := preload("res://assets/creep.svg")
+const CREEPS := {  # one picture for each type in GameConfig.creep_types
+	"normal": preload("res://assets/creep_normal.svg"),
+	"tough": preload("res://assets/creep_tough.svg"),
+	"fast": preload("res://assets/creep_fast.svg"),
+}
 
 const OPEN_COLOR := Color("4f9d5d")
 const GREYED_COLOR := Color("6f7a80")
@@ -61,7 +65,7 @@ func _draw() -> void:
 	for tower in _game.towers:
 		_draw_sprite(TOWER, tower.tile)
 	for creep in _game.creeps:
-		_draw_sprite(CREEP, _game.board.position_at(creep.distance))
+		_draw_sprite(CREEPS[creep.type], _game.board.position_at(creep.distance))
 	for shot in _shots:
 		var color := Color(SHOT_COLOR, shot.seconds_left / SHOT_SECONDS)
 		draw_line(_to_pixels(shot.from), _to_pixels(shot.to), color, 6.0, true)
