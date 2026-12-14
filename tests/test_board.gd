@@ -4,6 +4,7 @@ extends "res://tests/support/headless_test.gd"
 func run_tests() -> void:
 	_test_straight_route()
 	_test_route_goes_around_tower()
+	_test_route_heads_straight_for_the_gap()
 	_test_last_gap_cannot_be_filled()
 	_test_diagonal_gap_is_not_a_gap()
 	_test_unbuildable_tiles()
@@ -20,11 +21,18 @@ func _test_straight_route() -> void:
 func _test_route_goes_around_tower() -> void:
 	var board := Board.new(9, 12)
 	expect(board.add_tower(Vector2i(4, 5)), "tower on the route is allowed")
-	expect_eq(board.route_length(), 13.0, "detour adds two tiles")
+	_expect_length(board, 9.0 + 2.0 * sqrt(2.0), "sidesteps diagonally, there and back")
 	expect(not board.route.has(Vector2i(4, 5)), "route avoids the tower")
-	for i in range(1, board.route.size()):
-		var step := (board.route[i] - board.route[i - 1]).abs()
-		expect_eq(step.x + step.y, 1, "no diagonal steps")
+	_expect_no_cut_corners(board)
+
+
+func _test_route_heads_straight_for_the_gap() -> void:
+	var board := Board.new(9, 12)
+	for x in 8:
+		board.add_tower(Vector2i(x, 5))
+	# 4 diagonals to reach column 8, straight through the gap, then 4 diagonals back.
+	_expect_length(board, 3.0 + 8.0 * sqrt(2.0), "diagonal to the gap and back")
+	_expect_no_cut_corners(board)
 
 
 func _test_last_gap_cannot_be_filled() -> void:
@@ -58,3 +66,20 @@ func _test_position_along_route() -> void:
 	expect_eq(board.position_at(0.0), Vector2(4, 0), "begins at the start")
 	expect_eq(board.position_at(2.5), Vector2(4, 2.5), "between tiles")
 	expect_eq(board.position_at(99.0), Vector2(4, 11), "stops at the exit")
+	for x in 8:
+		board.add_tower(Vector2i(x, 5))
+	var halfway_down_first_diagonal := Vector2(board.route[0]).lerp(board.route[1], 0.5)
+	expect(board.position_at(sqrt(2.0) / 2.0).is_equal_approx(halfway_down_first_diagonal), "along a diagonal")
+
+
+func _expect_length(board: Board, expected: float, message: String) -> void:
+	expect(is_equal_approx(board.route_length(), expected),
+		"%s: expected %f, got %f" % [message, expected, board.route_length()])
+
+
+func _expect_no_cut_corners(board: Board) -> void:
+	for i in range(1, board.route.size()):
+		var a := board.route[i - 1]
+		var b := board.route[i]
+		expect(not board.has_tower(Vector2i(a.x, b.y)) and not board.has_tower(Vector2i(b.x, a.y)),
+			"step from %s to %s cuts a tower's corner" % [a, b])

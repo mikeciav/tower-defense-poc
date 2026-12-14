@@ -57,7 +57,7 @@ The longer-term inspiration is StarCraft's Sunken Defense: stationary towers plu
 
 - 9 columns × 12 rows of square tiles *(Claude's call)*.
 - Creeps enter at the middle tile of the top row (**start**) and leave at the middle tile of the bottom row (**exit**). Neither can be built on *(Claude's call)*.
-- Creeps move up, down, left and right, never diagonally, so they can't squeeze between two towers that touch at the corners *(Claude's call)*.
+- Creeps can move diagonally, but only when both tiles beside the cut are free, so they can't squeeze between two towers that touch at the corners. *(Changed after the first phone test: without diagonals, creeps walked straight at a wall and then along it, which looked odd.)*
 - They follow the shortest open route from start to exit. The route is recalculated every time a tower is built. Since building only happens between waves, it can't change during a wave, and every creep in a wave walks the same route.
 
 ### Building (only between waves)
@@ -94,7 +94,7 @@ The longer-term inspiration is StarCraft's Sunken Defense: stationary towers plu
 
 ### Starting numbers
 
-All in one file. Only the creep HP, lives and number of waves come from the owner; the rest are *(Claude's call)* and meant to be tweaked.
+All in one file. Only the creep HP, tower damage, lives and number of waves come from the owner; the rest are *(Claude's call)* and meant to be tweaked.
 
 | Setting | Value |
 |---|---|
@@ -104,9 +104,9 @@ All in one file. Only the creep HP, lives and number of waves come from the owne
 | Coins per finished round | 30 |
 | Creeps per wave | 5, 8, 12 |
 | Time between creeps | 0.8 s |
-| Creep HP | 1 |
+| Creep HP | 20 |
 | Creep speed | 2 tiles/s |
-| Tower damage | 1 |
+| Tower damage | 10 |
 | Tower range | 1.5 tiles, center to center |
 | Tower cooldown | 1 s |
 

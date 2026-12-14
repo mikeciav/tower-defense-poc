@@ -7,17 +7,19 @@ var exit: Vector2i
 var route: Array[Vector2i] = []
 
 var _grid := AStarGrid2D.new()  # a solid point is a tile with a tower
+var _distances: PackedFloat64Array  # distance walked on reaching each tile of the route
 
 
 func _init(columns: int, rows: int) -> void:
 	start = Vector2i(floori(columns / 2.0), 0)
 	exit = Vector2i(start.x, rows - 1)
 	_grid.region = Rect2i(0, 0, columns, rows)
-	# No diagonals, so creeps can't squeeze between towers that touch at the corners.
-	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
-	_grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
+	# Creeps cut across diagonally, but only when both tiles beside the cut are free. So they
+	# can't squeeze between towers that touch at the corners.
+	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	_grid.update()
-	route = _find_route()
+	_update_route()
 
 
 func is_inside(tile: Vector2i) -> bool:
@@ -49,20 +51,28 @@ func add_tower(tile: Vector2i) -> bool:
 	if not can_build(tile):
 		return false
 	_grid.set_point_solid(tile, true)
-	route = _find_route()
+	_update_route()
 	return true
 
 
-## Tiles walked from start to exit.
+## Distance from start to exit along the route. A diagonal step is about 1.41 tiles.
 func route_length() -> float:
-	return route.size() - 1.0
+	return _distances[-1]
 
 
 ## Where a creep is after walking this many tiles, in tile units.
 func position_at(distance: float) -> Vector2:
 	var walked := clampf(distance, 0.0, route_length())
-	var from := mini(floori(walked), route.size() - 2)
-	return Vector2(route[from]).lerp(Vector2(route[from + 1]), walked - from)
+	var next := clampi(_distances.bsearch(walked), 1, route.size() - 1)
+	var progress := inverse_lerp(_distances[next - 1], _distances[next], walked)
+	return Vector2(route[next - 1]).lerp(Vector2(route[next]), progress)
+
+
+func _update_route() -> void:
+	route = _find_route()
+	_distances = [0.0]
+	for i in range(1, route.size()):
+		_distances.append(_distances[-1] + Vector2(route[i - 1]).distance_to(route[i]))
 
 
 func _find_route() -> Array[Vector2i]:

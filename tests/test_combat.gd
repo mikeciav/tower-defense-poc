@@ -81,6 +81,8 @@ func _test_default_game_can_be_won() -> void:
 func _game(waves: Array[int], tiles: Array[Vector2i]) -> Game:
 	var config := GameConfig.new()
 	config.waves = waves
+	config.creep_hp = 1
+	config.tower_damage = 1
 	var game := Game.new(config)
 	for tile in tiles:
 		expect(game.build_tower(tile), "build %s" % tile)
