@@ -75,7 +75,10 @@ func advance(seconds: float) -> void:
 func _step() -> void:
 	_let_creep_enter()
 	_move_creeps()
-	if phase == Phase.WAVE and _creeps_to_enter == 0 and creeps.is_empty():
+	if phase == Phase.LOST:
+		return
+	_fire_towers()
+	if _creeps_to_enter == 0 and creeps.is_empty():
 		_finish_round()
 
 
@@ -97,6 +100,31 @@ func _move_creeps() -> void:
 			_lose_life()
 			if phase == Phase.LOST:
 				return
+
+
+func _fire_towers() -> void:
+	for tower in towers:
+		tower.cooldown_left -= STEP
+		if tower.cooldown_left > 0.0:
+			continue
+		var target := _target_for(tower)
+		if target == null:
+			continue
+		tower.cooldown_left = config.tower_cooldown
+		tower_fired.emit(Vector2(tower.tile), board.position_at(target.distance))
+		target.hp -= config.tower_damage
+		if target.hp <= 0:
+			creeps.erase(target)
+
+
+## The creep in range that is closest to the exit, or null.
+func _target_for(tower: Tower) -> Creep:
+	var best: Creep = null
+	for creep in creeps:
+		var in_range := board.position_at(creep.distance).distance_to(tower.tile) <= config.tower_range
+		if in_range and (best == null or creep.distance > best.distance):
+			best = creep
+	return best
 
 
 func _lose_life() -> void:
