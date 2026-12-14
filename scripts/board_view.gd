@@ -1,6 +1,6 @@
 class_name BoardView
 extends Control
-## Draws the board, towers, creeps and shots.
+## Draws the board, towers, creeps and shots, and reports taps on tiles that can be built on.
 
 signal tile_tapped(tile: Vector2i)
 
@@ -11,22 +11,38 @@ const TOWER := preload("res://assets/tower.svg")
 const CREEP := preload("res://assets/creep.svg")
 
 const OPEN_COLOR := Color("4f9d5d")
+const GREYED_COLOR := Color("6f7a80")
 const START_COLOR := Color("5aa9e6")
 const EXIT_COLOR := Color("f4a259")
 const SHOT_COLOR := Color("ffe08a")
 
 var _game: Game
 var _shots: Array[Dictionary] = []  # from, to, seconds_left
+var _greyed: Array[Vector2i] = []   # open tiles that would wall off the route
 
 
 func setup(game: Game) -> void:
 	_game = game
 	custom_minimum_size = Vector2(game.config.columns, game.config.rows) * TILE_SIZE
 	game.tower_fired.connect(_on_tower_fired)
+	game.changed.connect(_refresh_greyed)
+	_refresh_greyed()
 
 
 func tile_center(tile: Vector2i) -> Vector2:
 	return _to_pixels(tile)
+
+
+func is_greyed(tile: Vector2i) -> bool:
+	return _greyed.has(tile)
+
+
+func _gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		var tile := Vector2i((click.position / TILE_SIZE).floor())
+		if _game.can_build(tile):
+			tile_tapped.emit(tile)
 
 
 func _process(delta: float) -> void:
@@ -51,6 +67,16 @@ func _draw() -> void:
 		draw_line(_to_pixels(shot.from), _to_pixels(shot.to), color, 6.0, true)
 
 
+func _refresh_greyed() -> void:
+	_greyed.clear()
+	if _game.phase != Game.Phase.BUILDING:
+		return
+	# Only a tile on the route can block it.
+	for tile in _game.board.route:
+		if _game.board.is_open(tile) and not _game.board.can_build(tile):
+			_greyed.append(tile)
+
+
 func _draw_tile(tile: Vector2i) -> void:
 	var rect := Rect2(Vector2(tile) * TILE_SIZE, Vector2.ONE * TILE_SIZE)
 	draw_rect(rect.grow(-1.5), _tile_color(tile))  # the gap shows as a grid line
@@ -61,6 +87,8 @@ func _tile_color(tile: Vector2i) -> Color:
 		return START_COLOR
 	if tile == _game.board.exit:
 		return EXIT_COLOR
+	if is_greyed(tile):
+		return GREYED_COLOR
 	return OPEN_COLOR
 
 

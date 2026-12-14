@@ -17,6 +17,8 @@ func setup(new_game: Game) -> void:
 	game.changed.connect(_refresh)
 	game.finished.connect(finished.emit)
 	%BoardView.setup(game)
+	%BoardView.tile_tapped.connect(_open_tower_menu)
+	%TowerMenu.tower_chosen.connect(game.build_tower)
 	%StartButton.pressed.connect(game.start_wave)
 	if OS.has_feature("mobile"):
 		_avoid_cutout()
@@ -34,6 +36,12 @@ static func screen_inset(safe_area: Rect2i, window_size: Vector2i, viewport_heig
 		return 0.0
 	var inset := maxi(safe_area.position.y, window_size.y - safe_area.end.y)
 	return maxf(0.0, inset * viewport_height / window_size.y)
+
+
+func _open_tower_menu(tile: Vector2i) -> void:
+	var board: BoardView = %BoardView
+	var anchor := board.get_global_transform() * board.tile_center(tile)
+	%TowerMenu.open(tile, anchor, game.config.tower_cost, game.can_afford_tower())
 
 
 func _avoid_cutout() -> void:
