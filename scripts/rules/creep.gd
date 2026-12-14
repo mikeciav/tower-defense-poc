@@ -6,8 +6,16 @@ var hp: int
 var speed: float
 var distance: float = 0.0  # tiles walked along the route
 
+var _max_hp: int
+
 
 func _init(type_name: String, stats: CreepType) -> void:
 	type = type_name
 	hp = stats.hp
+	_max_hp = stats.hp
 	speed = stats.speed
+
+
+## 1.0 is full health, 0.0 is dead.
+func health_left() -> float:
+	return float(hp) / _max_hp

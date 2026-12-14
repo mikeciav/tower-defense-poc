@@ -19,6 +19,9 @@ const GREYED_COLOR := Color("6f7a80")
 const START_COLOR := Color("5aa9e6")
 const EXIT_COLOR := Color("f4a259")
 const SHOT_COLOR := Color("ffe08a")
+const HEALTH_COLOR := Color("7ef29a")
+const LOW_HEALTH_COLOR := Color("ff5a5a")
+const HEALTH_BAR := Vector2(48, 8)
 
 var _game: Game
 var _shots: Array[Dictionary] = []  # from, to, seconds_left
@@ -66,6 +69,9 @@ func _draw() -> void:
 		_draw_sprite(TOWER, tower.tile)
 	for creep in _game.creeps:
 		_draw_sprite(CREEPS[creep.type], _game.board.position_at(creep.distance))
+	for creep in _game.creeps:  # after all creeps, so none of them covers a bar
+		if creep.health_left() < 1.0:
+			_draw_health_bar(creep)
 	for shot in _shots:
 		var color := Color(SHOT_COLOR, shot.seconds_left / SHOT_SECONDS)
 		draw_line(_to_pixels(shot.from), _to_pixels(shot.to), color, 6.0, true)
@@ -99,6 +105,14 @@ func _tile_color(tile: Vector2i) -> Color:
 func _draw_sprite(texture: Texture2D, at: Vector2) -> void:
 	var size_px := Vector2.ONE * TILE_SIZE
 	draw_texture_rect(texture, Rect2(_to_pixels(at) - size_px / 2.0, size_px), false)
+
+
+func _draw_health_bar(creep: Creep) -> void:
+	var center := _to_pixels(_game.board.position_at(creep.distance))
+	var bar := Rect2(center - Vector2(HEALTH_BAR.x / 2.0, TILE_SIZE / 2.0 + HEALTH_BAR.y), HEALTH_BAR)
+	draw_rect(bar.grow(2.0), Color.BLACK)
+	bar.size.x *= creep.health_left()
+	draw_rect(bar, LOW_HEALTH_COLOR.lerp(HEALTH_COLOR, creep.health_left()))
 
 
 ## Center of a position in tile units, in this control's pixels.

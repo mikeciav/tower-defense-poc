@@ -8,6 +8,7 @@ func run_tests() -> void:
 	_test_types_are_mixed_through_the_wave()
 	_test_fast_creep_overtakes()
 	_test_every_type_has_its_own_picture()
+	_test_health_left()
 
 
 func _test_default_types() -> void:
@@ -68,6 +69,16 @@ func _test_every_type_has_its_own_picture() -> void:
 		expect(BoardView.CREEPS.has(type), "%s has a picture" % type)
 		seen[BoardView.CREEPS.get(type)] = true
 	expect_eq(seen.size(), GameConfig.new().creep_types.size(), "no shared pictures")
+
+
+func _test_health_left() -> void:
+	var game := _game({"tough": 1})
+	game.build_tower(Vector2i(5, 0))
+	game.start_wave()
+	var creep := Creep.new("tough", game.config.creep_types["tough"])
+	expect_eq(creep.health_left(), 1.0, "full health")
+	game.advance(0.1)
+	expect_eq(game.creeps[0].health_left(), 0.9, "one hit of 10 from 100")
 
 
 func _game(wave: Dictionary) -> Game:
