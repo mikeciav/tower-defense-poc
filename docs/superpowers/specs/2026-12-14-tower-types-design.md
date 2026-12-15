@@ -16,6 +16,7 @@ Four new towers that each attack differently, so tower choice and placement beco
 - **Sniper:** very long range and high damage, but attacks much slower than every other tower.
 - **Laser:** steady damage over time (for example a point of damage every half second) that increases the longer it stays locked on one creep, like in Defense Grid.
 - All five towers are available from wave 1.
+- **The new towers are more expensive than the basic tower.** Each of cannon, railgun, sniper and laser costs clearly more to build than a basic tower (at least twice as much), and their upgrades cost more too. Balancing may move prices, but never below that.
 - Code structure: one class per tower type, each using an attack strategy that types can share (the owner's combination of approaches 1 and 3). Start without a shared base class for towers, see what is still duplicated, then clean it up.
 
 ## Goals
