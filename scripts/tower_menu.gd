@@ -3,27 +3,48 @@ extends Control
 ## Pop-up menu for building on an empty tile, or upgrading and selling a tower. While open it
 ## covers the whole screen, so a tap outside the panel closes it and reaches nothing else.
 
-signal tower_chosen(tile: Vector2i)
+signal tower_chosen(tile: Vector2i, type: String)
 signal upgrade_chosen(tile: Vector2i)
 signal sell_chosen(tile: Vector2i)
 
 const GAP := 8.0  # between the panel, the tile and the screen edge
+const BUTTON_HEIGHT := 88.0
 
 var _tile: Vector2i
 var _anchor: Vector2
 
 
 func _ready() -> void:
-	%TowerButton.pressed.connect(_choose.bind(tower_chosen))
 	%UpgradeButton.pressed.connect(_choose.bind(upgrade_chosen))
 	%SellButton.pressed.connect(_choose.bind(sell_chosen))
 
 
-## For an empty tile. anchor is the center of the tapped tile, in global coordinates.
-func open_build(tile: Vector2i, anchor: Vector2, cost: int, affordable: bool) -> void:
-	%TowerButton.text = "Tower - %d coins" % cost
-	%TowerButton.disabled = not affordable
-	_open(tile, anchor, [%TowerButton])
+## For an empty tile: one button per tower type. Each option is {type, name, cost, affordable}.
+## anchor is the center of the tapped tile, in global coordinates.
+func open_build(tile: Vector2i, anchor: Vector2, options: Array[Dictionary]) -> void:
+	for old in %BuildButtons.get_children():
+		%BuildButtons.remove_child(old)
+		old.queue_free()
+	for option in options:
+		var button := Button.new()
+		button.text = "%s - %d coins" % [option.name, option.cost]
+		button.disabled = not option.affordable
+		button.custom_minimum_size = Vector2(0, BUTTON_HEIGHT)
+		button.add_theme_font_size_override("font_size", 32)
+		button.set_meta("type", option.type)
+		button.pressed.connect(_choose_tower.bind(option.type))
+		%BuildButtons.add_child(button)
+	_open(tile, anchor, [%BuildButtons])
+
+
+## The build button for a tower type while the build menu is open, or null.
+func build_button(type: String) -> Button:
+	if not visible or not %BuildButtons.visible:
+		return null
+	for button in %BuildButtons.get_children():
+		if button.get_meta("type") == type and not button.is_queued_for_deletion():
+			return button
+	return null
 
 
 ## For a tile with a tower. upgrade_cost is -1 at max level.
@@ -41,8 +62,8 @@ func open_tower(tile: Vector2i, anchor: Vector2, next_level: int, upgrade_cost: 
 func _open(tile: Vector2i, anchor: Vector2, buttons: Array) -> void:
 	_tile = tile
 	_anchor = anchor
-	for button in [%TowerButton, %UpgradeButton, %SellButton]:
-		button.visible = buttons.has(button)
+	for part in [%BuildButtons, %UpgradeButton, %SellButton]:
+		part.visible = buttons.has(part)
 	show()
 	_place_panel()
 	queue_redraw()
@@ -80,3 +101,8 @@ func _place_panel() -> void:
 func _choose(chosen: Signal) -> void:
 	close()
 	chosen.emit(_tile)
+
+
+func _choose_tower(type: String) -> void:
+	close()
+	tower_chosen.emit(_tile, type)

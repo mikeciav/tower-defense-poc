@@ -9,7 +9,6 @@ var _main: Control
 var _game: Game
 var _board: BoardView
 var _menu: TowerMenu
-var _button: Button
 var _upgrade: Button
 var _sell: Button
 
@@ -37,6 +36,7 @@ func _run_all() -> void:
 	await _test_max_level_cannot_upgrade()
 	await _test_unaffordable_upgrade_is_disabled()
 	await _test_towers_cannot_be_tapped_during_wave()
+	await _test_menu_lists_every_type()
 
 
 func _test_tap_opens_menu() -> void:
@@ -44,13 +44,13 @@ func _test_tap_opens_menu() -> void:
 	expect(not _menu.visible, "menu starts closed")
 	await _tap_tile(TILE)
 	expect(_menu.visible, "tapping an open tile opens the menu")
-	expect(_button.text.contains("10"), "the price is shown")
+	expect(_build_button().text.contains("10"), "the price is shown")
 
 
 func _test_buying_builds_tower() -> void:
 	await _open_game()
 	await _tap_tile(TILE)
-	await _tap(_button.get_global_rect().get_center())
+	await _tap(_build_button().get_global_rect().get_center())
 	expect(_game.board.has_tower(TILE), "tower is on the tapped tile")
 	expect_eq(_game.coins, 40, "tower is paid for")
 	expect(not _menu.visible, "menu closes after buying")
@@ -59,7 +59,7 @@ func _test_buying_builds_tower() -> void:
 func _test_double_tap_buys_once() -> void:
 	await _open_game()
 	await _tap_tile(TILE)
-	var at := _button.get_global_rect().get_center()
+	var at := _build_button().get_global_rect().get_center()
 	await _tap(at)
 	await _tap(at)
 	expect_eq(_game.towers.size(), 1, "one tower")
@@ -85,8 +85,8 @@ func _test_unaffordable_is_disabled() -> void:
 	await _open_game(0)
 	await _tap_tile(TILE)
 	expect(_menu.visible, "menu still opens")
-	expect(_button.disabled, "tower is disabled")
-	await _tap(_button.get_global_rect().get_center())
+	expect(_build_button().disabled, "tower is disabled")
+	await _tap(_build_button().get_global_rect().get_center())
 	expect_eq(_game.towers.size(), 0, "nothing is built")
 
 
@@ -100,7 +100,7 @@ func _test_blocked_tile_is_grey_and_dead() -> void:
 	await _tap_tile(Vector2i(10, 5))
 	expect(not _menu.visible, "a grey tile can't be tapped")
 	await _tap_tile(Vector2i(0, 5))
-	expect(_menu.visible and not _button.visible, "a tower tile offers no building")
+	expect(_menu.visible and _build_button() == null, "a tower tile offers no building")
 	_menu.close()
 	await _tap_tile(_game.board.start)
 	expect(not _menu.visible, "the start can't be tapped")
@@ -142,13 +142,13 @@ func _test_tapping_tower_offers_upgrade_and_sell() -> void:
 	_game.build_tower(TILE)
 	await _tap_tile(TILE)
 	expect(_menu.visible, "tapping a tower opens the menu")
-	expect(not _button.visible, "no build button on a tower")
+	expect(_build_button() == null, "no build button on a tower")
 	expect(_upgrade.visible and _sell.visible, "upgrade and sell are offered")
 	expect(_upgrade.text.contains("2") and _upgrade.text.contains("15"), "upgrade shows level 2 and its price: %s" % _upgrade.text)
 	expect(_sell.text.contains("5"), "sell shows the refund: %s" % _sell.text)
 	await _tap_tile(Vector2i(8, 9))
 	await _tap_tile(Vector2i(1, 3))
-	expect(_button.visible and not _upgrade.visible and not _sell.visible, "an empty tile only offers building")
+	expect(_build_button() != null and not _upgrade.visible and not _sell.visible, "an empty tile only offers building")
 
 
 func _test_upgrading_by_tap() -> void:
@@ -203,19 +203,47 @@ func _test_towers_cannot_be_tapped_during_wave() -> void:
 	expect(not _menu.visible, "no menu during a wave")
 
 
-func _open_game(coins: int = 50) -> void:
+func _test_menu_lists_every_type() -> void:
+	var types := ["basic", "t2", "t3", "t4", "t5"]
+	await _open_game(1000, types.slice(1))
+	for tile in [Vector2i(0, 0), Vector2i(10, 0), Vector2i(0, 16), Vector2i(10, 16), Vector2i(5, 8)]:
+		await _tap_tile(tile)
+		expect(_menu.visible, "menu opens on %s" % tile)
+		for type in types:
+			var button := _menu.build_button(type)
+			expect(button != null, "%s is listed on %s" % [type, tile])
+			if button:
+				expect(_main.get_viewport_rect().encloses(button.get_global_rect()),
+					"%s button on screen for %s: %s" % [type, tile, button.get_global_rect()])
+				expect(button.size.y >= 72.0, "%s button tall enough to tap: %s" % [type, button.size.y])
+		_menu.close()
+	await _tap_tile(Vector2i(0, 3))
+	await _tap(_menu.build_button("t3").get_global_rect().get_center())
+	expect_eq(_game.tower_at(Vector2i(0, 3)).type, "t3", "tapping the third button builds that type")
+
+
+func _build_button() -> Button:
+	return _menu.build_button("basic")
+
+
+## extra_types adds test tower types (basic tower behavior, price 20) after the real ones.
+func _open_game(coins: int = 50, extra_types: Array = []) -> void:
 	if _main:
 		_main.free()
 	_main = load("res://scenes/main.tscn").instantiate()
 	_main.config.starting_coins = coins
+	for type in extra_types:
+		var levels: Array[TowerLevel] = [TowerLevel.new(20, 10, 1.0)]
+		_main.config.tower_types[type] = TowerType.new(type.to_upper(), 1.5, levels)
 	root.add_child(_main)
 	_main.home.play_pressed.emit()
 	await process_frame
 	await process_frame
 	_game = _main.game_screen.game
+	for type in extra_types:
+		_game.tower_classes[type] = BasicTower
 	_board = _main.game_screen.get_node("%BoardView")
 	_menu = _main.game_screen.get_node("%TowerMenu")
-	_button = _menu.get_node("%TowerButton")
 	_upgrade = _menu.get_node("%UpgradeButton")
 	_sell = _menu.get_node("%SellButton")
 
