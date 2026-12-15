@@ -40,6 +40,9 @@ Four new towers that each attack differently, so tower choice and placement beco
 - Shots pass over towers. Walls don't block attacks.
 - Building, upgrading and selling work as today, with prices and levels per type. Selling refunds 50% of everything paid.
 - Upgrades add damage and speed in smaller steps than building, as now. Range doesn't change with level.
+- **Instant hits:** the cannon's splash is centered on the target's position when it fires. The railgun hits every creep within half a square of its line, including creeps beyond the target. Range is measured to a creep's position on the route, as now *(Claude's call)*.
+- **State lives in the tower:** each tower object keeps its own cooldown (and the laser its target and time held), reads its numbers from `GameConfig`, and resets at the start of each wave. `Game` calls each tower once per step *(Claude's call)*.
+- **The attack signal** becomes `tower_attacked(type, from, to, power)`: `to` is where the effect ends (the splash center, the railgun line's end, the target), and `power` is the laser's current multiplier (1 for others). The laser emits it every tick, and `BoardView` keeps its line on screen until the next tick, so it stays steady while locked and disappears when released *(Claude's call)*.
 
 ## Starting numbers *(Claude's call, to be tuned by simulation)*
 
@@ -49,10 +52,11 @@ Four new towers that each attack differently, so tower choice and placement beco
 | Cannon | 20 | 2.0 | 12 to each creep within 2 squares of the target | 1.6 | 30, 40 |
 | Railgun | 25 | 2.5 to pick a target | 20 to each creep on a 5-square line from the tower through the target | 2.0 | 35, 50 |
 | Sniper | 25 | 5.0 | 45 | 3.0 | 35, 50 |
-| Laser | 25 | 2.0 | 1 every 0.5 s, growing the longer it holds one creep, up to 4x after 3 s | continuous | 35, 50 |
+| Laser | 25 | 2.0 | 4 every 0.5 s, growing the longer it holds one creep, up to 4x | every 0.5 s | 35, 50 |
 
 - **Railgun line:** starts at the tower, passes through the target's center and stops 5 squares from the tower. A creep is hit if its center is within half a square of the line *(Claude's call)*.
-- **Laser ramp:** damage per tick = base x (1 + seconds locked), capped at 4x. Switching to a new creep resets it.
+- **Laser ramp:** the multiplier steps up by 1 for every full second on the same creep: 1x, 2x, 3x, then 4x from 3 seconds on. Whole steps keep damage a whole number, like all other damage *(Claude's call)*. It resets when the laser switches creeps, when its creep dies (whoever kills it) or leaves range, and at the start of each wave. The owner's example of "a point every half second" was raised to 4, since at 1 the laser would do far less than a basic tower that costs less than half as much *(Claude's call)*.
+- **Laser levels** raise the base damage per tick; the tick stays 0.5 s and the ramp stays 1x to 4x *(Claude's call)*.
 - Upgrades for the new types follow the basic tower's pattern (more damage, slightly faster), with exact values set during balancing.
 
 ## Approaches considered
@@ -72,12 +76,17 @@ Four new towers that each attack differently, so tower choice and placement beco
 - The attack signal carries what the screen needs to draw each effect (type, start, end), and `BoardView` draws an effect per type: an explosion ring, a straight beam, a long tracer, a steady laser line that thickens as it ramps.
 - The build menu lists every type with its price; unaffordable ones are disabled.
 
-## Balance checks
+## Balance checks *(Claude's call)*
 
-The tests that guard the current balance stay and are re-checked after each tower: a careful wave 1 is perfect, a good maze wins, and upgraded straight lines lose. New checks, run as simulations and kept as tests where practical:
+**Measure:** creeps leaked over the default 10-wave game. **Win:** fewer than 5 leaks. Strategies come from the same search used so far, which builds and upgrades in the best order it can find.
 
-- Each new tower outperforms the basic tower for the same coins in its own situation (cannon against groups, railgun down a long straight corridor, sniper covering creeps that pass far away, laser against tough creeps).
-- No single type can win the default game alone, in a maze or in straight lines.
+- **Kept as tests, re-checked after each tower:** a careful wave 1 is perfect, a good maze wins, and upgraded straight lines lose. "Straight lines" now means towers of **any** type limited to the columns beside the path, so a line of snipers counts too.
+- **Each new tower has a situation where it beats basic towers for the same coins,** shown by a small fixed setup with a test:
+  - Cannon: a clump of creeps.
+  - Railgun: creeps walking down a straight corridor toward it.
+  - Sniper: creeps passing 3-5 squares away.
+  - Laser: a tough creep held in range for several seconds.
+- **No single type wins alone:** the search, limited to one type, can't find a win. This is a simulation run once per balance pass, reported in the PR. It isn't a test, because searches take minutes.
 
 ## Stories (one PR each, played on the phone before merging)
 
