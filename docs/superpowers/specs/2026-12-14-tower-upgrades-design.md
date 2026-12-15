@@ -10,11 +10,12 @@
 | Level | Upgrade cost | Total paid | Damage | Seconds between shots | Damage per second | Sells for |
 |---|---|---|---|---|---|---|
 | 1 | - | 10 | 10 | 1.0 | 10 | 5 |
-| 2 | 15 | 25 | 20 | 0.8 | 25 | 12 |
-| 3 | 20 | 45 | 33 | 0.66 | 50 | 22 |
+| 2 | 15 | 25 | 15 | 0.85 | 17.6 | 12 |
+| 3 | 20 | 45 | 22 | 0.72 | 30.6 | 22 |
 
-- **Why these numbers:** the owner asked what the point of upgrading is if a bigger maze is always better. A new tower adds 1 damage per second per coin. Level 2 matches that, and level 3 beats it (1.25 per coin), so upgrading wins wherever a tower covers more of the route than a new tower would. Concentrating on the best spots competes with spreading out.
-- **Check:** a search for the best strategy is allowed to both build and upgrade. The numbers stand only if the strategy it finds uses both.
+- **Why these numbers:** a new tower adds 1 damage per second per coin. Upgrades add about 0.5-0.65 per coin, so they only pay off where a tower covers much more of the route than a new one would: where the maze passes it two or three times, or once the board is full.
+- **History:** the first version made upgrades as good as or better than building (level 2: 20 damage every 0.8 s; level 3: 33 every 0.66 s). In play, a few maxed-out towers in straight lines beside the path won the game, so mazing didn't matter. Simulations confirmed it, and showed that tougher creeps hurt lines and mazes equally, so they couldn't fix it. Smaller upgrade steps did: upgraded lines now lose, and a maze still wins without a leak.
+- **Tests:** the line strategy that beat the first version (found by a search) must now lose, and the known winning maze must still win.
 - Tapping a tower between waves opens a menu with **Upgrade** (or "Max level") and **Sell**. Upgrading is disabled when it isn't affordable.
 - Refunds round down. Range is 1.5 for every level.
 - Upgrading and selling only happen between waves, like building. Selling frees the square, and the route and grey squares update.
