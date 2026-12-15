@@ -31,15 +31,18 @@ var health_growth: float = 0.4
 var growth_starts_after: int = 5
 var creep_interval: float = 0.65   # seconds between creeps
 
-# Building buys level 1; each later level is an upgrade. Cost, damage, seconds between shots.
+# Every kind of tower: name, range in tiles, and levels. Building buys level 1; each later level
+# is an upgrade. A level is cost, damage, seconds between attacks. Each type also needs a class
+# in Game.TOWER_CLASSES and a picture and effect in BoardView.
 # Upgrades add less damage per coin than a new tower, so they only pay off where the maze
 # passes a tower several times. Stronger upgrades let maxed-out towers in a straight line win.
-var tower_levels: Array[TowerLevel] = [
-	TowerLevel.new(10, 10, 1.0),
-	TowerLevel.new(15, 15, 0.85),
-	TowerLevel.new(20, 22, 0.72),
-]
-var tower_range: float = 1.5      # tiles, center to center
+var tower_types: Dictionary[String, TowerType] = {
+	"basic": TowerType.new("Tower", 1.5, [
+		TowerLevel.new(10, 10, 1.0),
+		TowerLevel.new(15, 15, 0.85),
+		TowerLevel.new(20, 22, 0.72),
+	] as Array[TowerLevel]),
+}
 var sell_refund: float = 0.5      # share of everything paid that selling gives back
 
 # 11 x 17 fills the screen. For a bigger board, also shrink BoardView.TILE_SIZE.

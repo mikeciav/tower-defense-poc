@@ -95,7 +95,7 @@ func _test_no_shot_wasted_on_dead_creep() -> void:
 
 func _test_tower_ready_for_next_wave() -> void:
 	var game := _game([1, 1, 1], [BESIDE])
-	game.config.tower_levels[0].cooldown = 1000.0
+	game.config.tower_types["basic"].levels[0].cooldown = 1000.0
 	_play_wave(game)
 	_play_wave(game)
 	_expect_outcome(game, 5, 2, "cooldown resets between waves")
@@ -136,7 +136,7 @@ func _test_upgraded_rows_lose() -> void:
 	var plan := UPGRADED_LINES
 	var game := _play_to_the_end(plan)
 	expect_eq(game.phase, Game.Phase.LOST, "maxed-out towers in straight lines aren't enough")
-	var maxed := game.towers.filter(func(tower: Tower) -> bool: return tower.level == 3).size()
+	var maxed := game.towers.filter(func(tower) -> bool: return tower.level == 3).size()
 	expect(maxed >= 3, "the plan really did upgrade, %d towers at level 3" % maxed)
 
 
@@ -163,12 +163,12 @@ func _game(waves: Array[int], tiles: Array[Vector2i]) -> Game:
 	var config := GameConfig.new()
 	config.waves = normal_waves(waves)
 	config.creep_types["normal"].hp = 1
-	config.tower_levels[0].damage = 1
+	config.tower_types["basic"].levels[0].damage = 1
 	var game := Game.new(config)
 	for tile in tiles:
 		expect(game.build_tower(tile), "build %s" % tile)
 	_shots = 0
-	game.tower_fired.connect(func(_from: Vector2, _to: Vector2) -> void: _shots += 1)
+	game.tower_attacked.connect(func(_type: String, _from: Vector2, _to: Vector2, _power: float) -> void: _shots += 1)
 	return game
 
 

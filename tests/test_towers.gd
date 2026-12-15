@@ -16,7 +16,7 @@ func run_tests() -> void:
 
 
 func _test_default_levels() -> void:
-	var levels := GameConfig.new().tower_levels
+	var levels := GameConfig.new().tower_types["basic"].levels
 	expect_eq(levels.size(), 3, "three levels")
 	expect_eq(levels.map(func(l: TowerLevel) -> int: return l.cost), [10, 15, 20], "costs")
 	for i in range(1, levels.size()):
@@ -116,10 +116,10 @@ func _test_higher_levels_fire_harder_and_faster() -> void:
 		for i in level - 1:
 			game.upgrade_tower(Vector2i(6, 0))
 		var shots := [0]
-		game.tower_fired.connect(func(_from: Vector2, _to: Vector2) -> void: shots[0] += 1)
+		game.tower_attacked.connect(func(_type: String, _from: Vector2, _to: Vector2, _power: float) -> void: shots[0] += 1)
 		game.start_wave()
 		game.advance(10.5)
-		var stats: TowerLevel = config.tower_levels[level - 1]
+		var stats: TowerLevel = config.tower_types["basic"].levels[level - 1]
 		expect_eq(shots[0], floori(10.5 / stats.cooldown) + 1, "level %d shots in 10.5 seconds" % level)
 		expect_eq(10000 - game.creeps[0].hp, shots[0] * stats.damage, "level %d damage per shot" % level)
 

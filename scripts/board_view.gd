@@ -33,7 +33,7 @@ var _greyed: Array[Vector2i] = []   # open tiles that would wall off the route
 func setup(game: Game) -> void:
 	_game = game
 	custom_minimum_size = Vector2(game.config.columns, game.config.rows) * TILE_SIZE
-	game.tower_fired.connect(_on_tower_fired)
+	game.tower_attacked.connect(_on_tower_attacked)
 	game.changed.connect(_refresh_greyed)
 	_refresh_greyed()
 
@@ -115,7 +115,7 @@ func _draw_sprite(texture: Texture2D, at: Vector2) -> void:
 
 
 ## One dot per level, along the bottom of the tower.
-func _draw_level(tower: Tower) -> void:
+func _draw_level(tower) -> void:
 	var bottom := _to_pixels(tower.tile) + Vector2(0, TILE_SIZE * 0.36)
 	for i in tower.level:
 		var dot := bottom + Vector2((i - (tower.level - 1) / 2.0) * 18.0, 0)
@@ -136,5 +136,5 @@ func _to_pixels(at: Vector2) -> Vector2:
 	return (at + Vector2(0.5, 0.5)) * TILE_SIZE
 
 
-func _on_tower_fired(from: Vector2, to: Vector2) -> void:
+func _on_tower_attacked(_type: String, from: Vector2, to: Vector2, _power: float) -> void:
 	_shots.append({from = from, to = to, seconds_left = SHOT_SECONDS})
