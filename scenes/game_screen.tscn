@@ -1,9 +1,8 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/game_screen.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/board_view.gd" id="2_board"]
 [ext_resource type="Script" path="res://scripts/tower_menu.gd" id="3_menu"]
-[ext_resource type="Texture2D" path="res://assets/tower.svg" id="4_tower"]
 
 [sub_resource type="StyleBoxFlat" id="menu_panel"]
 bg_color = Color(0.1, 0.12, 0.15, 1)
@@ -108,13 +107,9 @@ theme_override_styles/panel = SubResource("menu_panel")
 [node name="Buttons" type="VBoxContainer" parent="TowerMenu/Panel"]
 layout_mode = 2
 
-[node name="TowerButton" type="Button" parent="TowerMenu/Panel/Buttons"]
+[node name="BuildButtons" type="VBoxContainer" parent="TowerMenu/Panel/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
-theme_override_constants/icon_max_width = 64
-icon = ExtResource("4_tower")
 
 [node name="UpgradeButton" type="Button" parent="TowerMenu/Panel/Buttons"]
 unique_name_in_owner = true

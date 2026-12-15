@@ -12,6 +12,7 @@ func run_tests() -> void:
 	await _test_second_game_is_fresh()
 	await _test_long_frame_is_capped()
 	await _test_board_fits_on_screen()
+	_test_every_type_can_be_drawn()
 	_test_screen_inset()
 
 
@@ -107,6 +108,12 @@ func _test_board_fits_on_screen() -> void:
 	expect_eq(board.size, Vector2(11 * 64, 17 * 64), "11 x 17 squares of 64")
 	var design_width: float = ProjectSettings.get_setting("display/window/size/viewport_width")
 	expect(board.size.x >= design_width - 20.0, "board fills the 720 design width: %s" % board)
+
+
+func _test_every_type_can_be_drawn() -> void:
+	for type in GameConfig.new().tower_types:
+		expect(BoardView.TOWERS.has(type), "%s has a picture" % type)
+		expect(BoardView.EFFECTS.has(type), "%s has an attack effect" % type)
 
 
 func _test_screen_inset() -> void:

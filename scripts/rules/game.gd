@@ -5,7 +5,9 @@ extends RefCounted
 
 signal changed  # coins, lives, wave, phase or towers changed
 signal finished(won: bool)
-signal tower_fired(from: Vector2, to: Vector2)  # in tile units
+# from: the tower. to: where the attack lands or ends. power: how strong this attack is compared
+# with the tower's normal one (1.0). All positions in tile units.
+signal tower_attacked(type: String, from: Vector2, to: Vector2, power: float)
 
 enum Phase { BUILDING, WAVE, WON, LOST }
 
@@ -21,7 +23,11 @@ var phase := Phase.BUILDING
 var wave: int = 1
 var lives: int
 var coins: int
-var towers: Array[Tower] = []
+var towers: Array = []  # tower objects of any type, in the order they were built
+# The class for each tower type in GameConfig.tower_types. A test can add a type here.
+var tower_classes := {
+	"basic": BasicTower,
+}
 var creeps: Array[Creep] = []
 
 var _unspent_time: float = 0.0  # less than one step, carried to the next advance()
@@ -36,28 +42,41 @@ func _init(game_config: GameConfig = GameConfig.new()) -> void:
 	coins = config.starting_coins
 
 
-func tower_cost() -> int:
-	return config.tower_levels[0].cost
+func tower_cost(type: String = "basic") -> int:
+	return config.tower_types[type].levels[0].cost
 
 
-func can_afford_tower() -> bool:
-	return coins >= tower_cost()
+func can_afford_tower(type: String = "basic") -> bool:
+	return coins >= tower_cost(type)
 
 
 func can_build(tile: Vector2i) -> bool:
 	return phase == Phase.BUILDING and board.can_build(tile)
 
 
-func build_tower(tile: Vector2i) -> bool:
-	if phase != Phase.BUILDING or not can_afford_tower() or not board.add_tower(tile):
+func build_tower(tile: Vector2i, type: String = "basic") -> bool:
+	if not config.tower_types.has(type) or not tower_classes.has(type):
 		return false
-	coins -= tower_cost()
-	towers.append(Tower.new(tile, tower_cost()))
+	if phase != Phase.BUILDING or not can_afford_tower(type) or not board.add_tower(tile):
+		return false
+	coins -= tower_cost(type)
+	var tower = tower_classes[type].new(tile, tower_cost(type))
+	tower.type = type
+	towers.append(tower)
 	changed.emit()
 	return true
 
 
-func tower_at(tile: Vector2i) -> Tower:
+func stats_for(tower) -> TowerLevel:
+	return config.tower_types[tower.type].levels[tower.level - 1]
+
+
+func range_for(tower) -> float:
+	return config.tower_types[tower.type].range
+
+
+## The tower on this tile, or null.
+func tower_at(tile: Vector2i):
 	for tower in towers:
 		if tower.tile == tile:
 			return tower
@@ -66,10 +85,10 @@ func tower_at(tile: Vector2i) -> Tower:
 
 ## Cost of the next level, or -1 if there's no tower here or it's at max level.
 func upgrade_cost(tile: Vector2i) -> int:
-	var tower := tower_at(tile)
-	if tower == null or tower.level == config.tower_levels.size():
+	var tower = tower_at(tile)
+	if tower == null or tower.level == config.tower_types[tower.type].levels.size():
 		return -1
-	return config.tower_levels[tower.level].cost
+	return config.tower_types[tower.type].levels[tower.level].cost
 
 
 func can_upgrade(tile: Vector2i) -> bool:
@@ -80,7 +99,7 @@ func can_upgrade(tile: Vector2i) -> bool:
 func upgrade_tower(tile: Vector2i) -> bool:
 	if not can_upgrade(tile):
 		return false
-	var tower := tower_at(tile)
+	var tower = tower_at(tile)
 	var cost := upgrade_cost(tile)
 	coins -= cost
 	tower.spent += cost
@@ -91,12 +110,12 @@ func upgrade_tower(tile: Vector2i) -> bool:
 
 ## Coins back for selling the tower here, or 0 if there isn't one. Rounds down.
 func sell_value(tile: Vector2i) -> int:
-	var tower := tower_at(tile)
+	var tower = tower_at(tile)
 	return 0 if tower == null else floori(tower.spent * config.sell_refund)
 
 
 func sell_tower(tile: Vector2i) -> bool:
-	var tower := tower_at(tile)
+	var tower = tower_at(tile)
 	if phase != Phase.BUILDING or tower == null:
 		return false
 	coins += sell_value(tile)
@@ -114,7 +133,7 @@ func start_wave() -> bool:
 	_creeps_to_enter = _mix(config.waves[wave - 1])
 	_next_creep_in = 0.0
 	for tower in towers:
-		tower.cooldown_left = 0.0
+		tower.reset()
 	changed.emit()
 	return true
 
@@ -179,28 +198,28 @@ func _move_creeps() -> void:
 
 func _fire_towers() -> void:
 	for tower in towers:
-		tower.cooldown_left -= STEP
-		if tower.cooldown_left > TIME_TOLERANCE:
-			continue
-		var target := _target_for(tower)
-		if target == null:
-			continue
-		var stats := config.tower_levels[tower.level - 1]
-		tower.cooldown_left = stats.cooldown
-		tower_fired.emit(Vector2(tower.tile), board.position_at(target.distance))
-		target.hp -= stats.damage
-		if target.hp <= 0:
-			creeps.erase(target)
+		tower.update(self)
 
 
-## The creep in range that is closest to the exit, or null.
-func _target_for(tower: Tower) -> Creep:
+## The creep within range of a point that is closest to the exit, or null. For tower attacks.
+func target_for(from: Vector2, tiles_range: float) -> Creep:
 	var best: Creep = null
 	for creep in creeps:
-		var in_range := board.position_at(creep.distance).distance_to(tower.tile) <= config.tower_range
+		var in_range := creep_position(creep).distance_to(from) <= tiles_range
 		if in_range and (best == null or creep.distance > best.distance):
 			best = creep
 	return best
+
+
+func creep_position(creep: Creep) -> Vector2:
+	return board.position_at(creep.distance)
+
+
+## Damages a creep, removing it once its health runs out. For tower attacks.
+func damage(creep: Creep, amount: int) -> void:
+	creep.hp -= amount
+	if creep.hp <= 0:
+		creeps.erase(creep)
 
 
 func _lose_life() -> void:
