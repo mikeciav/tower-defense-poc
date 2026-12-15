@@ -18,7 +18,10 @@ func setup(new_game: Game) -> void:
 	game.finished.connect(finished.emit)
 	%BoardView.setup(game)
 	%BoardView.tile_tapped.connect(_open_tower_menu)
+	%BoardView.tower_tapped.connect(_open_tower_options)
 	%TowerMenu.tower_chosen.connect(game.build_tower)
+	%TowerMenu.upgrade_chosen.connect(game.upgrade_tower)
+	%TowerMenu.sell_chosen.connect(game.sell_tower)
 	%StartButton.pressed.connect(game.start_wave)
 	if OS.has_feature("mobile"):
 		_avoid_cutout()
@@ -43,9 +46,17 @@ func close_menu() -> void:
 
 
 func _open_tower_menu(tile: Vector2i) -> void:
+	%TowerMenu.open_build(tile, _anchor(tile), game.tower_cost(), game.can_afford_tower())
+
+
+func _open_tower_options(tile: Vector2i) -> void:
+	%TowerMenu.open_tower(tile, _anchor(tile), game.tower_at(tile).level + 1, game.upgrade_cost(tile),
+		game.can_upgrade(tile), game.sell_value(tile))
+
+
+func _anchor(tile: Vector2i) -> Vector2:
 	var board: BoardView = %BoardView
-	var anchor := board.get_global_transform() * board.tile_center(tile)
-	%TowerMenu.open(tile, anchor, game.config.tower_cost, game.can_afford_tower())
+	return board.get_global_transform() * board.tile_center(tile)
 
 
 func _avoid_cutout() -> void:

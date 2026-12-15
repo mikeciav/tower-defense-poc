@@ -4,7 +4,6 @@ extends RefCounted
 
 var lives: int = 5
 var starting_coins: int = 70
-var tower_cost: int = 10
 var round_reward: int = 30        # coins for finishing a round
 
 # Health and speed (tiles per second). A new type also needs a picture in BoardView.CREEPS.
@@ -32,9 +31,16 @@ var health_growth: float = 0.4
 var growth_starts_after: int = 5
 var creep_interval: float = 0.65   # seconds between creeps
 
-var tower_damage: int = 10
+# Building buys level 1; each later level is an upgrade. Cost, damage, seconds between shots.
+# Upgrades add at least as much damage per coin as a new tower, so upgrading a tower in a good
+# spot can beat building another one somewhere worse.
+var tower_levels: Array[TowerLevel] = [
+	TowerLevel.new(10, 10, 1.0),
+	TowerLevel.new(15, 20, 0.8),
+	TowerLevel.new(20, 33, 0.66),
+]
 var tower_range: float = 1.5      # tiles, center to center
-var tower_cooldown: float = 1.0   # seconds between shots
+var sell_refund: float = 0.5      # share of everything paid that selling gives back
 
 # 9 x 12 fills the screen. For a bigger board, also shrink BoardView.TILE_SIZE.
 var columns: int = 9

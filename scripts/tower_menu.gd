@@ -1,9 +1,11 @@
 class_name TowerMenu
 extends Control
-## Pop-up menu for buying a tower. While open it covers the whole screen, so a tap
-## outside the panel closes it and reaches nothing else.
+## Pop-up menu for building on an empty tile, or upgrading and selling a tower. While open it
+## covers the whole screen, so a tap outside the panel closes it and reaches nothing else.
 
 signal tower_chosen(tile: Vector2i)
+signal upgrade_chosen(tile: Vector2i)
+signal sell_chosen(tile: Vector2i)
 
 const GAP := 8.0  # between the panel, the tile and the screen edge
 
@@ -12,15 +14,35 @@ var _anchor: Vector2
 
 
 func _ready() -> void:
-	%TowerButton.pressed.connect(_on_tower_pressed)
+	%TowerButton.pressed.connect(_choose.bind(tower_chosen))
+	%UpgradeButton.pressed.connect(_choose.bind(upgrade_chosen))
+	%SellButton.pressed.connect(_choose.bind(sell_chosen))
 
 
-## anchor is the center of the tapped tile, in global coordinates.
-func open(tile: Vector2i, anchor: Vector2, cost: int, affordable: bool) -> void:
-	_tile = tile
-	_anchor = anchor
+## For an empty tile. anchor is the center of the tapped tile, in global coordinates.
+func open_build(tile: Vector2i, anchor: Vector2, cost: int, affordable: bool) -> void:
 	%TowerButton.text = "Tower - %d coins" % cost
 	%TowerButton.disabled = not affordable
+	_open(tile, anchor, [%TowerButton])
+
+
+## For a tile with a tower. upgrade_cost is -1 at max level.
+func open_tower(tile: Vector2i, anchor: Vector2, next_level: int, upgrade_cost: int, affordable: bool,
+		refund: int) -> void:
+	if upgrade_cost == -1:
+		%UpgradeButton.text = "Max level"
+	else:
+		%UpgradeButton.text = "Upgrade to level %d - %d coins" % [next_level, upgrade_cost]
+	%UpgradeButton.disabled = upgrade_cost == -1 or not affordable
+	%SellButton.text = "Sell - %d coins back" % refund
+	_open(tile, anchor, [%UpgradeButton, %SellButton])
+
+
+func _open(tile: Vector2i, anchor: Vector2, buttons: Array) -> void:
+	_tile = tile
+	_anchor = anchor
+	for button in [%TowerButton, %UpgradeButton, %SellButton]:
+		button.visible = buttons.has(button)
 	show()
 	_place_panel()
 	queue_redraw()
@@ -55,6 +77,6 @@ func _place_panel() -> void:
 	panel.position = Vector2(left, top)
 
 
-func _on_tower_pressed() -> void:
+func _choose(chosen: Signal) -> void:
 	close()
-	tower_chosen.emit(_tile)
+	chosen.emit(_tile)

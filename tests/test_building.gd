@@ -10,6 +10,8 @@ var _game: Game
 var _board: BoardView
 var _menu: TowerMenu
 var _button: Button
+var _upgrade: Button
+var _sell: Button
 
 
 func run_tests() -> void:
@@ -29,6 +31,12 @@ func _run_all() -> void:
 	await _test_no_building_during_wave()
 	await _test_menu_stays_on_screen()
 	await _test_back_closes_menu_and_keeps_game()
+	await _test_tapping_tower_offers_upgrade_and_sell()
+	await _test_upgrading_by_tap()
+	await _test_selling_by_tap()
+	await _test_max_level_cannot_upgrade()
+	await _test_unaffordable_upgrade_is_disabled()
+	await _test_towers_cannot_be_tapped_during_wave()
 
 
 func _test_tap_opens_menu() -> void:
@@ -92,7 +100,8 @@ func _test_blocked_tile_is_grey_and_dead() -> void:
 	await _tap_tile(Vector2i(8, 5))
 	expect(not _menu.visible, "a grey tile can't be tapped")
 	await _tap_tile(Vector2i(0, 5))
-	expect(not _menu.visible, "a tower tile can't be tapped")
+	expect(_menu.visible and not _button.visible, "a tower tile offers no building")
+	_menu.close()
 	await _tap_tile(_game.board.start)
 	expect(not _menu.visible, "the start can't be tapped")
 
@@ -128,6 +137,72 @@ func _test_back_closes_menu_and_keeps_game() -> void:
 	expect(_main.game_screen != null, "Back doesn't throw the game away")
 
 
+func _test_tapping_tower_offers_upgrade_and_sell() -> void:
+	await _open_game()
+	_game.build_tower(TILE)
+	await _tap_tile(TILE)
+	expect(_menu.visible, "tapping a tower opens the menu")
+	expect(not _button.visible, "no build button on a tower")
+	expect(_upgrade.visible and _sell.visible, "upgrade and sell are offered")
+	expect(_upgrade.text.contains("2") and _upgrade.text.contains("15"), "upgrade shows level 2 and its price: %s" % _upgrade.text)
+	expect(_sell.text.contains("5"), "sell shows the refund: %s" % _sell.text)
+	await _tap_tile(Vector2i(8, 9))
+	await _tap_tile(Vector2i(1, 3))
+	expect(_button.visible and not _upgrade.visible and not _sell.visible, "an empty tile only offers building")
+
+
+func _test_upgrading_by_tap() -> void:
+	await _open_game()
+	_game.build_tower(TILE)
+	await _tap_tile(TILE)
+	await _tap(_upgrade.get_global_rect().get_center())
+	expect_eq(_game.tower_at(TILE).level, 2, "upgraded")
+	expect_eq(_game.coins, 25, "paid 10 + 15 out of 50")
+	expect(not _menu.visible, "menu closes")
+
+
+func _test_selling_by_tap() -> void:
+	await _open_game(100)
+	for x in 8:
+		_game.build_tower(Vector2i(x, 5))
+	expect(_board.is_greyed(Vector2i(8, 5)), "the gap is grey while the wall stands")
+	await _tap_tile(Vector2i(0, 5))
+	await _tap(_sell.get_global_rect().get_center())
+	expect(not _game.board.has_tower(Vector2i(0, 5)), "sold")
+	expect_eq(_game.coins, 25, "100 - 80 + 5")
+	expect(not _board.is_greyed(Vector2i(8, 5)), "selling part of the wall frees the gap")
+
+
+func _test_max_level_cannot_upgrade() -> void:
+	await _open_game(100)
+	_game.build_tower(TILE)
+	_game.upgrade_tower(TILE)
+	_game.upgrade_tower(TILE)
+	await _tap_tile(TILE)
+	expect(_upgrade.disabled, "upgrade disabled at max level")
+	expect(_upgrade.text.to_lower().contains("max"), "says max level: %s" % _upgrade.text)
+	await _tap(_upgrade.get_global_rect().get_center())
+	expect_eq(_game.coins, 55, "nothing charged")
+
+
+func _test_unaffordable_upgrade_is_disabled() -> void:
+	await _open_game(20)
+	_game.build_tower(TILE)
+	await _tap_tile(TILE)
+	expect(_upgrade.disabled, "can't afford 15 with 10")
+	expect(not _sell.disabled, "selling is always possible")
+	await _tap(_upgrade.get_global_rect().get_center())
+	expect_eq(_game.tower_at(TILE).level, 1, "not upgraded")
+
+
+func _test_towers_cannot_be_tapped_during_wave() -> void:
+	await _open_game()
+	_game.build_tower(TILE)
+	_game.start_wave()
+	await _tap_tile(TILE)
+	expect(not _menu.visible, "no menu during a wave")
+
+
 func _open_game(coins: int = 50) -> void:
 	if _main:
 		_main.free()
@@ -141,6 +216,8 @@ func _open_game(coins: int = 50) -> void:
 	_board = _main.game_screen.get_node("%BoardView")
 	_menu = _main.game_screen.get_node("%TowerMenu")
 	_button = _menu.get_node("%TowerButton")
+	_upgrade = _menu.get_node("%UpgradeButton")
+	_sell = _menu.get_node("%SellButton")
 
 
 func _tile_position(tile: Vector2i) -> Vector2:

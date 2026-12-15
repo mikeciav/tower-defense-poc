@@ -55,6 +55,14 @@ func add_tower(tile: Vector2i) -> bool:
 	return true
 
 
+func remove_tower(tile: Vector2i) -> bool:
+	if not has_tower(tile):
+		return false
+	_grid.set_point_solid(tile, false)
+	_update_route()
+	return true
+
+
 ## Distance from start to exit along the route. A diagonal step is about 1.41 tiles.
 func route_length() -> float:
 	return _distances[-1]

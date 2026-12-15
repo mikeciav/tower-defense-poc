@@ -1,8 +1,9 @@
 class_name BoardView
 extends Control
-## Draws the board, towers, creeps and shots, and reports taps on tiles that can be built on.
+## Draws the board, towers, creeps and shots, and reports taps on tiles and towers.
 
-signal tile_tapped(tile: Vector2i)
+signal tile_tapped(tile: Vector2i)  # an empty tile that can be built on
+signal tower_tapped(tile: Vector2i)
 
 const TILE_SIZE := 76
 const SHOT_SECONDS := 0.1
@@ -22,6 +23,7 @@ const SHOT_COLOR := Color("ffe08a")
 const HEALTH_COLOR := Color("7ef29a")
 const LOW_HEALTH_COLOR := Color("ff5a5a")
 const HEALTH_BAR := Vector2(48, 8)
+const LEVEL_DOT_COLOR := Color("ffd166")
 
 var _game: Game
 var _shots: Array[Dictionary] = []  # from, to, seconds_left
@@ -48,7 +50,11 @@ func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		var tile := Vector2i((click.position / TILE_SIZE).floor())
-		if _game.can_build(tile):
+		if _game.phase != Game.Phase.BUILDING:
+			return
+		if _game.tower_at(tile):
+			tower_tapped.emit(tile)
+		elif _game.can_build(tile):
 			tile_tapped.emit(tile)
 
 
@@ -67,6 +73,7 @@ func _draw() -> void:
 			_draw_tile(Vector2i(x, y))
 	for tower in _game.towers:
 		_draw_sprite(TOWER, tower.tile)
+		_draw_level(tower)
 	for creep in _game.creeps:
 		_draw_sprite(CREEPS[creep.type], _game.board.position_at(creep.distance))
 	for creep in _game.creeps:  # after all creeps, so none of them covers a bar
@@ -105,6 +112,15 @@ func _tile_color(tile: Vector2i) -> Color:
 func _draw_sprite(texture: Texture2D, at: Vector2) -> void:
 	var size_px := Vector2.ONE * TILE_SIZE
 	draw_texture_rect(texture, Rect2(_to_pixels(at) - size_px / 2.0, size_px), false)
+
+
+## One dot per level, along the bottom of the tower.
+func _draw_level(tower: Tower) -> void:
+	var bottom := _to_pixels(tower.tile) + Vector2(0, TILE_SIZE * 0.36)
+	for i in tower.level:
+		var dot := bottom + Vector2((i - (tower.level - 1) / 2.0) * 18.0, 0)
+		draw_circle(dot, 7.5, Color.BLACK)
+		draw_circle(dot, 5.5, LEVEL_DOT_COLOR)
 
 
 func _draw_health_bar(creep: Creep) -> void:
