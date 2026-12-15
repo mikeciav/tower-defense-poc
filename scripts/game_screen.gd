@@ -7,7 +7,7 @@ signal finished(won: bool)
 # The longest frame the game will play through. Without a cap, coming back from the
 # background would skip the wave ahead by however long the app was away.
 const MAX_FRAME_SECONDS := 0.25
-const MARGIN := 16.0
+const MARGIN := 8.0
 
 var game: Game
 

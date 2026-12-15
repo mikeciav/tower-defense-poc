@@ -92,12 +92,12 @@ func _test_unaffordable_is_disabled() -> void:
 
 func _test_blocked_tile_is_grey_and_dead() -> void:
 	await _open_game(100)
-	for x in 8:
+	for x in 10:
 		_game.build_tower(Vector2i(x, 5))
-	expect(_board.is_greyed(Vector2i(8, 5)), "the last gap is grey")
+	expect(_board.is_greyed(Vector2i(10, 5)), "the last gap is grey")
 	expect(not _board.is_greyed(Vector2i(0, 7)), "other tiles aren't")
 	expect(not _board.is_greyed(Vector2i(0, 5)), "tower tiles aren't")
-	await _tap_tile(Vector2i(8, 5))
+	await _tap_tile(Vector2i(10, 5))
 	expect(not _menu.visible, "a grey tile can't be tapped")
 	await _tap_tile(Vector2i(0, 5))
 	expect(_menu.visible and not _button.visible, "a tower tile offers no building")
@@ -108,10 +108,10 @@ func _test_blocked_tile_is_grey_and_dead() -> void:
 
 func _test_no_building_during_wave() -> void:
 	await _open_game(100)
-	for x in 8:
+	for x in 10:
 		_game.build_tower(Vector2i(x, 5))
 	_game.start_wave()
-	expect(not _board.is_greyed(Vector2i(8, 5)), "nothing is grey during a wave")
+	expect(not _board.is_greyed(Vector2i(10, 5)), "nothing is grey during a wave")
 	await _tap_tile(TILE)
 	expect(not _menu.visible, "tiles can't be tapped during a wave")
 
@@ -163,14 +163,14 @@ func _test_upgrading_by_tap() -> void:
 
 func _test_selling_by_tap() -> void:
 	await _open_game(100)
-	for x in 8:
+	for x in 10:
 		_game.build_tower(Vector2i(x, 5))
-	expect(_board.is_greyed(Vector2i(8, 5)), "the gap is grey while the wall stands")
+	expect(_board.is_greyed(Vector2i(10, 5)), "the gap is grey while the wall stands")
 	await _tap_tile(Vector2i(0, 5))
 	await _tap(_sell.get_global_rect().get_center())
 	expect(not _game.board.has_tower(Vector2i(0, 5)), "sold")
-	expect_eq(_game.coins, 25, "100 - 80 + 5")
-	expect(not _board.is_greyed(Vector2i(8, 5)), "selling part of the wall frees the gap")
+	expect_eq(_game.coins, 5, "100 - 100 + 5")
+	expect(not _board.is_greyed(Vector2i(10, 5)), "selling part of the wall frees the gap")
 
 
 func _test_max_level_cannot_upgrade() -> void:

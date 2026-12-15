@@ -38,16 +38,16 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
 
 [node name="Layout" type="VBoxContainer" parent="Margins"]
 layout_mode = 2
 
 [node name="Hud" type="HBoxContainer" parent="Margins/Layout"]
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 
 [node name="WaveLabel" type="Label" parent="Margins/Layout/Hud"]
@@ -80,7 +80,7 @@ layout_mode = 2
 script = ExtResource("2_board")
 
 [node name="StartArea" type="CenterContainer" parent="Margins/Layout"]
-custom_minimum_size = Vector2(0, 110)
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
 
 [node name="StartButton" type="Button" parent="Margins/Layout/StartArea"]

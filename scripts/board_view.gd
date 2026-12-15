@@ -5,7 +5,7 @@ extends Control
 signal tile_tapped(tile: Vector2i)  # an empty tile that can be built on
 signal tower_tapped(tile: Vector2i)
 
-const TILE_SIZE := 68
+const TILE_SIZE := 64
 const SHOT_SECONDS := 0.1
 
 const TOWER := preload("res://assets/tower.svg")

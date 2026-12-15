@@ -27,7 +27,7 @@ func _test_defaults() -> void:
 	expect_eq(game.phase, Game.Phase.BUILDING, "default phase")
 	expect_eq(game.config.tower_levels[0].damage, 10, "default tower damage")
 	expect_eq(game.config.waves.size(), 10, "ten waves")
-	expect_eq(Vector2i(game.config.columns, game.config.rows), Vector2i(9, 15), "board size")
+	expect_eq(Vector2i(game.config.columns, game.config.rows), Vector2i(11, 17), "board size")
 
 
 func _test_building_spends_coins() -> void:
@@ -66,8 +66,8 @@ func _test_no_building_during_wave() -> void:
 func _test_leak_timing() -> void:
 	var game := Game.new(_config([1, 1, 1]))
 	game.start_wave()
-	game.advance(6.9)
-	expect_eq(game.lives, 5, "creep is still walking (14 tiles at 2 per second)")
+	game.advance(7.9)
+	expect_eq(game.lives, 5, "creep is still walking (16 tiles at 2 per second)")
 	game.advance(0.2)
 	expect_eq(game.lives, 4, "creep reached the exit")
 
@@ -87,7 +87,7 @@ func _test_round_waits_for_all_creeps() -> void:
 	config.creep_interval = 10.0
 	var game := Game.new(config)
 	game.start_wave()
-	game.advance(7.5)
+	game.advance(8.5)
 	expect_eq(game.phase, Game.Phase.WAVE, "second creep hasn't entered yet")
 	expect_eq(game.lives, 4, "first creep leaked")
 

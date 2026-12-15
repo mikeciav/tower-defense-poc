@@ -104,7 +104,9 @@ func _test_board_fits_on_screen() -> void:
 	expect(_main.get_viewport_rect().encloses(board), "board fits on a 720x1280 screen: %s" % board)
 	expect(not board.intersects(start), "board clears the start button")
 	expect(not board.intersects(hud), "board clears the top bar")
-	expect_eq(board.size, Vector2(9 * 68, 15 * 68), "9 x 15 squares of 68")
+	expect_eq(board.size, Vector2(11 * 64, 17 * 64), "11 x 17 squares of 64")
+	var design_width: float = ProjectSettings.get_setting("display/window/size/viewport_width")
+	expect(board.size.x >= design_width - 20.0, "board fills the 720 design width: %s" % board)
 
 
 func _test_screen_inset() -> void:
