@@ -1,7 +1,7 @@
 # Tower Types - Design
 
 **Date:** 2026-12-14
-**Status:** Draft, awaiting review
+**Status:** Approved (may be revised as towers are built)
 
 Items marked *(Claude's call)* are proposals, not the owner's decisions.
 
