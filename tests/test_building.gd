@@ -45,6 +45,8 @@ func _test_tap_opens_menu() -> void:
 	await _tap_tile(TILE)
 	expect(_menu.visible, "tapping an open tile opens the menu")
 	expect(_build_button().text.contains("10"), "the price is shown")
+	expect(_build_button().icon == BoardView.TOWERS.basic, "the tower's picture is shown")
+	expect_eq(_build_button().size.y, _upgrade.custom_minimum_size.y, "same height as the other menu buttons")
 
 
 func _test_buying_builds_tower() -> void:

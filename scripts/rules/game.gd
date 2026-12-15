@@ -17,7 +17,6 @@ const STEP := 1.0 / 60.0
 # tolerance makes it fire on the step it should.
 const TIME_TOLERANCE := 0.000001
 
-
 var config: GameConfig
 var board: Board
 var phase := Phase.BUILDING

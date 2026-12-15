@@ -8,7 +8,7 @@ signal upgrade_chosen(tile: Vector2i)
 signal sell_chosen(tile: Vector2i)
 
 const GAP := 8.0  # between the panel, the tile and the screen edge
-const BUTTON_HEIGHT := 88.0
+const BUTTON_HEIGHT := 96.0  # same as the Upgrade and Sell buttons
 
 var _tile: Vector2i
 var _anchor: Vector2
@@ -19,7 +19,7 @@ func _ready() -> void:
 	%SellButton.pressed.connect(_choose.bind(sell_chosen))
 
 
-## For an empty tile: one button per tower type. Each option is {type, name, cost, affordable}.
+## For an empty tile: one button per tower type. Each option is {type, name, cost, affordable, icon}.
 ## anchor is the center of the tapped tile, in global coordinates.
 func open_build(tile: Vector2i, anchor: Vector2, options: Array[Dictionary]) -> void:
 	for old in %BuildButtons.get_children():
@@ -29,6 +29,8 @@ func open_build(tile: Vector2i, anchor: Vector2, options: Array[Dictionary]) -> 
 		var button := Button.new()
 		button.text = "%s - %d coins" % [option.name, option.cost]
 		button.disabled = not option.affordable
+		button.icon = option.icon
+		button.add_theme_constant_override("icon_max_width", 64)
 		button.custom_minimum_size = Vector2(0, BUTTON_HEIGHT)
 		button.add_theme_font_size_override("font_size", 32)
 		button.set_meta("type", option.type)

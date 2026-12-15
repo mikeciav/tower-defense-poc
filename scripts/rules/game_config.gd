@@ -33,7 +33,7 @@ var creep_interval: float = 0.65   # seconds between creeps
 
 # Every kind of tower: name, range in tiles, and levels. Building buys level 1; each later level
 # is an upgrade. A level is cost, damage, seconds between attacks. Each type also needs a class
-# in Game.TOWER_CLASSES and a picture and effect in BoardView.
+# in Game.tower_classes and a picture and effect in BoardView.
 # Upgrades add less damage per coin than a new tower, so they only pay off where the maze
 # passes a tower several times. Stronger upgrades let maxed-out towers in a straight line win.
 var tower_types: Dictionary[String, TowerType] = {

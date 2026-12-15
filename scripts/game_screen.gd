@@ -49,7 +49,8 @@ func _open_tower_menu(tile: Vector2i) -> void:
 	var options: Array[Dictionary] = []
 	for type in game.config.tower_types:
 		options.append({type = type, name = game.config.tower_types[type].name,
-			cost = game.tower_cost(type), affordable = game.can_afford_tower(type)})
+			cost = game.tower_cost(type), affordable = game.can_afford_tower(type),
+			icon = BoardView.TOWERS.get(type, BoardView.TOWERS.basic)})
 	%TowerMenu.open_build(tile, _anchor(tile), options)
 
 
