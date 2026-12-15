@@ -10,12 +10,15 @@ const SHOT_SECONDS := 0.1
 
 const TOWERS := {  # one picture for each type in GameConfig.tower_types
 	"basic": preload("res://assets/tower.svg"),
+	"cannon": preload("res://assets/cannon.svg"),
 }
 # The function that draws one attack, for each tower type. It gets the attack's dictionary from
 # _on_tower_attacked and how far through its life it is (1.0 = just fired, 0.0 = gone).
 const EFFECTS := {
 	"basic": "_draw_bolt",
+	"cannon": "_draw_blast",
 }
+const EFFECT_SECONDS := {"cannon": 0.35}  # how long an effect stays; SHOT_SECONDS otherwise
 const CREEPS := {  # one picture for each type in GameConfig.creep_types
 	"normal": preload("res://assets/creep_normal.svg"),
 	"tough": preload("res://assets/creep_tough.svg"),
@@ -27,13 +30,14 @@ const GREYED_COLOR := Color("6f7a80")
 const START_COLOR := Color("5aa9e6")
 const EXIT_COLOR := Color("f4a259")
 const SHOT_COLOR := Color("ffe08a")
+const BLAST_COLOR := Color("ff8c42")
 const HEALTH_COLOR := Color("7ef29a")
 const LOW_HEALTH_COLOR := Color("ff5a5a")
 const HEALTH_BAR := Vector2(48, 8)
 const LEVEL_DOT_COLOR := Color("ffd166")
 
 var _game: Game
-var _shots: Array[Dictionary] = []  # type, from, to, power, seconds_left
+var _shots: Array[Dictionary] = []  # type, from, to, power, seconds_left, duration
 var _greyed: Array[Vector2i] = []   # open tiles that would wall off the route
 
 
@@ -87,7 +91,7 @@ func _draw() -> void:
 		if creep.health_left() < 1.0:
 			_draw_health_bar(creep)
 	for shot in _shots:
-		call(EFFECTS.get(shot.type, EFFECTS.basic), shot, shot.seconds_left / SHOT_SECONDS)
+		call(EFFECTS.get(shot.type, EFFECTS.basic), shot, shot.seconds_left / shot.duration)
 
 
 func _refresh_greyed() -> void:
@@ -147,5 +151,15 @@ func _draw_bolt(shot: Dictionary, life: float) -> void:
 	draw_line(_to_pixels(shot.from), _to_pixels(shot.to), Color(SHOT_COLOR, life), 6.0, true)
 
 
+## The cannon's attack: a shell trail, then a ring the size of the blast that grows and fades.
+func _draw_blast(shot: Dictionary, life: float) -> void:
+	var center := _to_pixels(shot.to)
+	var radius: float = _game.config.tower_types.cannon.options.splash_radius * TILE_SIZE
+	draw_line(_to_pixels(shot.from), center, Color(SHOT_COLOR, life * 0.6), 4.0, true)
+	draw_circle(center, radius * (1.0 - life * 0.5), Color(BLAST_COLOR, life * 0.25))
+	draw_arc(center, radius * (1.0 - life * 0.5), 0.0, TAU, 48, Color(BLAST_COLOR, life), 4.0, true)
+
+
 func _on_tower_attacked(type: String, from: Vector2, to: Vector2, power: float) -> void:
-	_shots.append({type = type, from = from, to = to, power = power, seconds_left = SHOT_SECONDS})
+	var duration: float = EFFECT_SECONDS.get(type, SHOT_SECONDS)
+	_shots.append({type = type, from = from, to = to, power = power, seconds_left = duration, duration = duration})

@@ -1,0 +1,24 @@
+class_name CannonTower
+extends RefCounted
+## Slow and pricey, but its shells hit every creep near where they land.
+
+var type := "cannon"
+var tile: Vector2i
+var level: int = 1
+var spent: int  # coins paid for this tower so far, including upgrades
+var attack := SplashAttack.new()
+
+
+func _init(at: Vector2i, cost: int) -> void:
+	tile = at
+	spent = cost
+
+
+## Called at the start of every wave.
+func reset() -> void:
+	attack.reset()
+
+
+## Called once per fixed step during a wave.
+func update(game: Game) -> void:
+	attack.update(self, game)
