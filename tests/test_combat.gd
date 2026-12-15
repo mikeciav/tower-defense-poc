@@ -14,6 +14,21 @@ const WINNING_MAZE: Array[Vector2i] = [
 	Vector2i(0, 9), Vector2i(8, 10), Vector2i(6, 0), Vector2i(7, 5), Vector2i(3, 3), Vector2i(0, 11),
 ]
 
+# Towers only in the columns beside the straight path, mostly maxed out. A search found this
+# beating an earlier, stronger set of upgrades, which made mazing pointless.
+const UPGRADED_LINES: Array[Vector2i] = [
+	Vector2i(3, 4), Vector2i(5, 6), Vector2i(5, 9), Vector2i(5, 1), Vector2i(5, 8), Vector2i(5, 2),
+	Vector2i(5, 10), Vector2i(5, 8), Vector2i(5, 8), Vector2i(5, 9), Vector2i(3, 7), Vector2i(5, 5),
+	Vector2i(5, 1), Vector2i(5, 9), Vector2i(5, 6), Vector2i(5, 1), Vector2i(5, 8), Vector2i(3, 1),
+	Vector2i(5, 1), Vector2i(5, 6), Vector2i(3, 4), Vector2i(3, 4), Vector2i(5, 1), Vector2i(3, 7),
+	Vector2i(3, 7), Vector2i(5, 5), Vector2i(3, 1), Vector2i(3, 7), Vector2i(2, 10), Vector2i(2, 2),
+	Vector2i(6, 10), Vector2i(5, 3), Vector2i(3, 7), Vector2i(5, 6), Vector2i(3, 4), Vector2i(2, 10),
+	Vector2i(5, 6), Vector2i(3, 2), Vector2i(3, 7), Vector2i(5, 5), Vector2i(5, 2), Vector2i(2, 7),
+	Vector2i(3, 8), Vector2i(2, 7), Vector2i(3, 6), Vector2i(2, 7), Vector2i(2, 9), Vector2i(2, 9),
+	Vector2i(6, 1), Vector2i(3, 9), Vector2i(6, 8), Vector2i(2, 8), Vector2i(2, 7), Vector2i(3, 9),
+	Vector2i(3, 9), Vector2i(3, 7), Vector2i(3, 3), Vector2i(5, 1), Vector2i(5, 9), Vector2i(2, 7),
+]
+
 var _shots := 0
 
 
@@ -28,6 +43,7 @@ func run_tests() -> void:
 	_test_sensible_opening_is_perfect()
 	_test_default_game_can_be_won()
 	_test_rows_without_a_maze_lose()
+	_test_upgraded_rows_lose()
 
 
 func _test_kills_creep_in_range() -> void:
@@ -73,7 +89,7 @@ func _test_no_shot_wasted_on_dead_creep() -> void:
 
 func _test_tower_ready_for_next_wave() -> void:
 	var game := _game([1, 1, 1], [BESIDE])
-	game.config.tower_cooldown = 1000.0
+	game.config.tower_levels[0].cooldown = 1000.0
 	_play_wave(game)
 	_play_wave(game)
 	_expect_outcome(game, 5, 2, "cooldown resets between waves")
@@ -104,14 +120,29 @@ func _test_rows_without_a_maze_lose() -> void:
 	expect(game.wave > 5, "but they get past the early waves, ended in wave %d" % game.wave)
 
 
-## Plays the default game, buying towers in this order as coins allow.
+func _test_upgraded_rows_lose() -> void:
+	var plan := UPGRADED_LINES
+	var game := _play_to_the_end(plan)
+	expect_eq(game.phase, Game.Phase.LOST, "maxed-out towers in straight lines aren't enough")
+	var maxed := game.towers.filter(func(tower: Tower) -> bool: return tower.level == 3).size()
+	expect(maxed >= 3, "the plan really did upgrade, %d towers at level 3" % maxed)
+
+
+## Plays the default game, buying towers in this order as coins allow. A tile that already
+## has a tower gets upgraded instead.
 func _play_to_the_end(plan: Array[Vector2i]) -> Game:
 	var game := Game.new()
 	var next := 0
 	while game.phase == Game.Phase.BUILDING:
-		while next < plan.size() and game.can_afford_tower():
-			game.build_tower(plan[next])
-			next += 1
+		while next < plan.size():
+			var tile := plan[next]
+			var can_skip := game.upgrade_cost(tile) == -1 if game.tower_at(tile) else not game.board.can_build(tile)
+			if can_skip:
+				next += 1
+			elif game.upgrade_tower(tile) or game.build_tower(tile):
+				next += 1
+			else:
+				break  # not enough coins yet
 		_play_wave(game)
 	return game
 
@@ -120,7 +151,7 @@ func _game(waves: Array[int], tiles: Array[Vector2i]) -> Game:
 	var config := GameConfig.new()
 	config.waves = normal_waves(waves)
 	config.creep_types["normal"].hp = 1
-	config.tower_damage = 1
+	config.tower_levels[0].damage = 1
 	var game := Game.new(config)
 	for tile in tiles:
 		expect(game.build_tower(tile), "build %s" % tile)

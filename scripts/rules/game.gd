@@ -11,6 +11,9 @@ enum Phase { BUILDING, WAVE, WON, LOST }
 
 # Time moves in small fixed steps, so a slow phone gets the same result as a fast one.
 const STEP := 1.0 / 60.0
+# Adding up steps isn't exact, so a 0.8 second cooldown can end a hair above zero. This
+# tolerance makes it fire on the step it should.
+const TIME_TOLERANCE := 0.000001
 
 var config: GameConfig
 var board: Board
@@ -33,8 +36,12 @@ func _init(game_config: GameConfig = GameConfig.new()) -> void:
 	coins = config.starting_coins
 
 
+func tower_cost() -> int:
+	return config.tower_levels[0].cost
+
+
 func can_afford_tower() -> bool:
-	return coins >= config.tower_cost
+	return coins >= tower_cost()
 
 
 func can_build(tile: Vector2i) -> bool:
@@ -44,8 +51,57 @@ func can_build(tile: Vector2i) -> bool:
 func build_tower(tile: Vector2i) -> bool:
 	if phase != Phase.BUILDING or not can_afford_tower() or not board.add_tower(tile):
 		return false
-	coins -= config.tower_cost
-	towers.append(Tower.new(tile))
+	coins -= tower_cost()
+	towers.append(Tower.new(tile, tower_cost()))
+	changed.emit()
+	return true
+
+
+func tower_at(tile: Vector2i) -> Tower:
+	for tower in towers:
+		if tower.tile == tile:
+			return tower
+	return null
+
+
+## Cost of the next level, or -1 if there's no tower here or it's at max level.
+func upgrade_cost(tile: Vector2i) -> int:
+	var tower := tower_at(tile)
+	if tower == null or tower.level == config.tower_levels.size():
+		return -1
+	return config.tower_levels[tower.level].cost
+
+
+func can_upgrade(tile: Vector2i) -> bool:
+	var cost := upgrade_cost(tile)
+	return phase == Phase.BUILDING and cost != -1 and coins >= cost
+
+
+func upgrade_tower(tile: Vector2i) -> bool:
+	if not can_upgrade(tile):
+		return false
+	var tower := tower_at(tile)
+	var cost := upgrade_cost(tile)
+	coins -= cost
+	tower.spent += cost
+	tower.level += 1
+	changed.emit()
+	return true
+
+
+## Coins back for selling the tower here, or 0 if there isn't one. Rounds down.
+func sell_value(tile: Vector2i) -> int:
+	var tower := tower_at(tile)
+	return 0 if tower == null else floori(tower.spent * config.sell_refund)
+
+
+func sell_tower(tile: Vector2i) -> bool:
+	var tower := tower_at(tile)
+	if phase != Phase.BUILDING or tower == null:
+		return false
+	coins += sell_value(tile)
+	towers.erase(tower)
+	board.remove_tower(tile)
 	changed.emit()
 	return true
 
@@ -124,14 +180,15 @@ func _move_creeps() -> void:
 func _fire_towers() -> void:
 	for tower in towers:
 		tower.cooldown_left -= STEP
-		if tower.cooldown_left > 0.0:
+		if tower.cooldown_left > TIME_TOLERANCE:
 			continue
 		var target := _target_for(tower)
 		if target == null:
 			continue
-		tower.cooldown_left = config.tower_cooldown
+		var stats := config.tower_levels[tower.level - 1]
+		tower.cooldown_left = stats.cooldown
 		tower_fired.emit(Vector2(tower.tile), board.position_at(target.distance))
-		target.hp -= config.tower_damage
+		target.hp -= stats.damage
 		if target.hp <= 0:
 			creeps.erase(target)
 
