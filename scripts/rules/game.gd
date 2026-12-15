@@ -28,6 +28,9 @@ var towers: Array = []  # tower objects of any type, in the order they were buil
 var tower_classes := {
 	"basic": BasicTower,
 	"cannon": CannonTower,
+	"railgun": RailgunTower,
+	"sniper": SniperTower,
+	"laser": LaserTower,
 }
 var creeps: Array[Creep] = []
 
