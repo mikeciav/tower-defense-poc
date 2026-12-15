@@ -48,6 +48,25 @@ var tower_types: Dictionary[String, TowerType] = {
 		TowerLevel.new(30, 18, 1.4),
 		TowerLevel.new(40, 26, 1.2),
 	] as Array[TowerLevel], {splash_radius = 2.0}),
+	# Fires a line from the tower through its target, line_length tiles long. Every creep within
+	# half of line_width of it is hit.
+	"railgun": TowerType.new("Railgun", 2.5, [
+		TowerLevel.new(25, 20, 2.0),
+		TowerLevel.new(35, 28, 1.8),
+		TowerLevel.new(50, 40, 1.6),
+	] as Array[TowerLevel], {line_length = 5.0, line_width = 1.0}),
+	"sniper": TowerType.new("Sniper", 5.0, [
+		TowerLevel.new(25, 45, 3.0),
+		TowerLevel.new(35, 65, 2.7),
+		TowerLevel.new(50, 90, 2.4),
+	] as Array[TowerLevel]),
+	# Hits every 0.5 s and stays on one creep. Each full second on the same creep adds the base
+	# damage once more, up to max_power times the base.
+	"laser": TowerType.new("Laser", 2.0, [
+		TowerLevel.new(25, 4, 0.5),
+		TowerLevel.new(35, 6, 0.5),
+		TowerLevel.new(50, 8, 0.5),
+	] as Array[TowerLevel], {max_power = 4}),
 }
 var sell_refund: float = 0.5      # share of everything paid that selling gives back
 

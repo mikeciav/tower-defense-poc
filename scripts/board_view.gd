@@ -11,14 +11,21 @@ const SHOT_SECONDS := 0.1
 const TOWERS := {  # one picture for each type in GameConfig.tower_types
 	"basic": preload("res://assets/tower.svg"),
 	"cannon": preload("res://assets/cannon.svg"),
+	"railgun": preload("res://assets/railgun.svg"),
+	"sniper": preload("res://assets/sniper.svg"),
+	"laser": preload("res://assets/laser.svg"),
 }
 # The function that draws one attack, for each tower type. It gets the attack's dictionary from
 # _on_tower_attacked and how far through its life it is (1.0 = just fired, 0.0 = gone).
 const EFFECTS := {
 	"basic": "_draw_bolt",
 	"cannon": "_draw_blast",
+	"railgun": "_draw_rail",
+	"sniper": "_draw_tracer",
+	"laser": "_draw_beam",
 }
-const EFFECT_SECONDS := {"cannon": 0.35}  # how long an effect stays; SHOT_SECONDS otherwise
+# The laser's stays until its next hit, so a locked beam looks steady.
+const EFFECT_SECONDS := {"cannon": 0.35, "railgun": 0.3, "sniper": 0.25, "laser": 0.52}  # how long an effect stays; SHOT_SECONDS otherwise
 const CREEPS := {  # one picture for each type in GameConfig.creep_types
 	"normal": preload("res://assets/creep_normal.svg"),
 	"tough": preload("res://assets/creep_tough.svg"),
@@ -31,6 +38,8 @@ const START_COLOR := Color("5aa9e6")
 const EXIT_COLOR := Color("f4a259")
 const SHOT_COLOR := Color("ffe08a")
 const BLAST_COLOR := Color("ff8c42")
+const RAIL_COLOR := Color("6ee7ff")
+const LASER_COLOR := Color("ff4d6d")
 const HEALTH_COLOR := Color("7ef29a")
 const LOW_HEALTH_COLOR := Color("ff5a5a")
 const HEALTH_BAR := Vector2(48, 8)
@@ -158,6 +167,25 @@ func _draw_blast(shot: Dictionary, life: float) -> void:
 	draw_line(_to_pixels(shot.from), center, Color(SHOT_COLOR, life * 0.6), 4.0, true)
 	draw_circle(center, radius * (1.0 - life * 0.5), Color(BLAST_COLOR, life * 0.25))
 	draw_arc(center, radius * (1.0 - life * 0.5), 0.0, TAU, 48, Color(BLAST_COLOR, life), 4.0, true)
+
+
+## The railgun's attack: a wide bright line the full length of the shot.
+func _draw_rail(shot: Dictionary, life: float) -> void:
+	draw_line(_to_pixels(shot.from), _to_pixels(shot.to), Color(RAIL_COLOR, life * 0.35), 18.0, true)
+	draw_line(_to_pixels(shot.from), _to_pixels(shot.to), Color(Color.WHITE, life), 5.0, true)
+
+
+## The sniper's attack: a thin tracer and a flash on the creep it hit.
+func _draw_tracer(shot: Dictionary, life: float) -> void:
+	draw_line(_to_pixels(shot.from), _to_pixels(shot.to), Color(Color.WHITE, life), 2.0, true)
+	draw_circle(_to_pixels(shot.to), 14.0 * life, Color(Color.WHITE, life))
+
+
+## The laser's beam: steady while locked, thicker as it ramps up.
+func _draw_beam(shot: Dictionary, _life: float) -> void:
+	var width: float = 2.0 + 2.5 * shot.power
+	draw_line(_to_pixels(shot.from), _to_pixels(shot.to), Color(LASER_COLOR, 0.45), width + 6.0, true)
+	draw_line(_to_pixels(shot.from), _to_pixels(shot.to), Color(Color.WHITE, 0.9), width * 0.4, true)
 
 
 func _on_tower_attacked(type: String, from: Vector2, to: Vector2, power: float) -> void:
