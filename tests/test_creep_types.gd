@@ -58,7 +58,7 @@ func _test_types_are_mixed_through_the_wave() -> void:
 func _test_fast_creep_overtakes() -> void:
 	var game := _game({"tough": 1, "fast": 1})
 	game.start_wave()
-	game.advance(3.5)
+	game.advance(4.0)
 	expect_eq(game.lives, 4, "the fast creep is out")
 	expect_eq(game.creeps.size(), 1, "one creep left")
 	expect_eq(game.creeps[0].type, "tough", "the tough one entered first but is still walking")
@@ -74,7 +74,7 @@ func _test_every_type_has_its_own_picture() -> void:
 
 func _test_health_left() -> void:
 	var game := _game({"tough": 1})
-	game.build_tower(Vector2i(5, 0))
+	game.build_tower(Vector2i(6, 0))
 	game.start_wave()
 	var creep := Creep.new("tough", game.config.creep_types["tough"])
 	expect_eq(creep.health_left(), 1.0, "full health")

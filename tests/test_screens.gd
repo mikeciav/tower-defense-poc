@@ -11,6 +11,7 @@ func run_tests() -> void:
 	await _test_win_returns_home()
 	await _test_second_game_is_fresh()
 	await _test_long_frame_is_capped()
+	await _test_board_fits_on_screen()
 	_test_screen_inset()
 
 
@@ -92,6 +93,20 @@ func _test_long_frame_is_capped() -> void:
 	_main.game_screen._process(60.0)
 	expect_eq(game.lives, 5, "a long frame costs no lives")
 	expect_eq(game.phase, Game.Phase.WAVE, "the wave is still running")
+
+
+func _test_board_fits_on_screen() -> void:
+	await _open()
+	await _play()
+	var board: Rect2 = _main.game_screen.get_node("%BoardView").get_global_rect()
+	var start: Rect2 = _main.game_screen.get_node("%StartButton").get_global_rect()
+	var hud: Rect2 = _main.game_screen.get_node("%WaveLabel").get_global_rect()
+	expect(_main.get_viewport_rect().encloses(board), "board fits on a 720x1280 screen: %s" % board)
+	expect(not board.intersects(start), "board clears the start button")
+	expect(not board.intersects(hud), "board clears the top bar")
+	expect_eq(board.size, Vector2(11 * 64, 17 * 64), "11 x 17 squares of 64")
+	var design_width: float = ProjectSettings.get_setting("display/window/size/viewport_width")
+	expect(board.size.x >= design_width - 20.0, "board fills the 720 design width: %s" % board)
 
 
 func _test_screen_inset() -> void:

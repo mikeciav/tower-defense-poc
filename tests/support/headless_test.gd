@@ -18,6 +18,11 @@ func expect(condition: bool, message: String) -> void:
 		print("FAIL: " + message)
 
 
+## For a test that can't run yet. Prints a visible SKIP line instead of passing silently.
+func skip(reason: String) -> void:
+	print("SKIP: " + reason)
+
+
 func expect_eq(actual: Variant, expected: Variant, message: String) -> void:
 	expect(actual == expected, "%s: expected %s, got %s" % [message, expected, actual])
 

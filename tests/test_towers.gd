@@ -73,17 +73,17 @@ func _test_sell_refunds_half_of_everything_paid() -> void:
 
 func _test_selling_frees_the_tile() -> void:
 	var game := _game(100)
-	game.build_tower(Vector2i(4, 5))
+	game.build_tower(Vector2i(5, 5))
 	var detour := game.board.route_length()
 	var changes := [0]
 	game.changed.connect(func() -> void: changes[0] += 1)
-	game.sell_tower(Vector2i(4, 5))
-	expect(game.tower_at(Vector2i(4, 5)) == null, "tower is gone")
+	game.sell_tower(Vector2i(5, 5))
+	expect(game.tower_at(Vector2i(5, 5)) == null, "tower is gone")
 	expect(game.towers.is_empty(), "no towers left")
-	expect(not game.board.has_tower(Vector2i(4, 5)), "tile is free")
+	expect(not game.board.has_tower(Vector2i(5, 5)), "tile is free")
 	expect(game.board.route_length() < detour, "route goes straight again")
 	expect_eq(changes[0], 1, "listeners told once")
-	expect(game.build_tower(Vector2i(4, 5)), "can build there again")
+	expect(game.build_tower(Vector2i(5, 5)), "can build there again")
 
 
 func _test_nothing_changes_during_a_wave() -> void:
@@ -112,9 +112,9 @@ func _test_higher_levels_fire_harder_and_faster() -> void:
 		config.creep_types["normal"].hp = 10000
 		config.creep_types["normal"].speed = 0.0  # stays on the start tile, beside the tower
 		var game := Game.new(config)
-		game.build_tower(Vector2i(5, 0))
+		game.build_tower(Vector2i(6, 0))
 		for i in level - 1:
-			game.upgrade_tower(Vector2i(5, 0))
+			game.upgrade_tower(Vector2i(6, 0))
 		var shots := [0]
 		game.tower_fired.connect(func(_from: Vector2, _to: Vector2) -> void: shots[0] += 1)
 		game.start_wave()
