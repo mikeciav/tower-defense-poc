@@ -16,13 +16,6 @@ const WINNING_MAZE: Array[Vector2i] = [
 	Vector2i(7, 10), Vector2i(7, 7), Vector2i(7, 10), Vector2i(1, 3), Vector2i(6, 8), Vector2i(6, 3),
 	Vector2i(1, 9), Vector2i(8, 4), Vector2i(1, 2), Vector2i(4, 14), Vector2i(5, 7), Vector2i(1, 7),
 	Vector2i(5, 3), Vector2i(8, 2), Vector2i(4, 3), Vector2i(5, 2),
-] = [
-	Vector2i(4, 5), Vector2i(4, 1), Vector2i(4, 0), Vector2i(5, 11), Vector2i(5, 9), Vector2i(5, 10),
-	Vector2i(5, 0), Vector2i(3, 10), Vector2i(2, 2), Vector2i(4, 8), Vector2i(2, 0), Vector2i(7, 8),
-	Vector2i(2, 11), Vector2i(7, 3), Vector2i(2, 1), Vector2i(5, 6), Vector2i(2, 3), Vector2i(2, 8),
-	Vector2i(7, 7), Vector2i(5, 8), Vector2i(3, 4), Vector2i(3, 8), Vector2i(1, 9), Vector2i(7, 9),
-	Vector2i(8, 3), Vector2i(3, 6), Vector2i(5, 2), Vector2i(6, 5), Vector2i(7, 0), Vector2i(7, 6),
-	Vector2i(0, 9), Vector2i(8, 10), Vector2i(6, 0), Vector2i(7, 5), Vector2i(3, 3), Vector2i(0, 11),
 ]
 
 # Towers only in the columns beside the straight path, mostly maxed out. A search found this
