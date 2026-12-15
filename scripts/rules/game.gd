@@ -27,6 +27,7 @@ var towers: Array = []  # tower objects of any type, in the order they were buil
 # The class for each tower type in GameConfig.tower_types. A test can add a type here.
 var tower_classes := {
 	"basic": BasicTower,
+	"cannon": CannonTower,
 }
 var creeps: Array[Creep] = []
 
@@ -213,6 +214,11 @@ func target_for(from: Vector2, tiles_range: float) -> Creep:
 
 func creep_position(creep: Creep) -> Vector2:
 	return board.position_at(creep.distance)
+
+
+## Every creep within radius tiles of a point. For tower attacks.
+func creeps_near(center: Vector2, radius: float) -> Array[Creep]:
+	return creeps.filter(func(creep: Creep) -> bool: return creep_position(creep).distance_to(center) <= radius)
 
 
 ## Damages a creep, removing it once its health runs out. For tower attacks.

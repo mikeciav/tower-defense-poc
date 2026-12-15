@@ -42,6 +42,12 @@ var tower_types: Dictionary[String, TowerType] = {
 		TowerLevel.new(15, 15, 0.85),
 		TowerLevel.new(20, 22, 0.72),
 	] as Array[TowerLevel]),
+	# Hits every creep within splash_radius tiles of its target.
+	"cannon": TowerType.new("Cannon", 2.0, [
+		TowerLevel.new(20, 12, 1.6),
+		TowerLevel.new(30, 18, 1.4),
+		TowerLevel.new(40, 26, 1.2),
+	] as Array[TowerLevel], {splash_radius = 2.0}),
 }
 var sell_refund: float = 0.5      # share of everything paid that selling gives back
 
