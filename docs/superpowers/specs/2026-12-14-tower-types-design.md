@@ -16,7 +16,7 @@ Four new towers that each attack differently, so tower choice and placement beco
 - **Sniper:** very long range and high damage, but attacks much slower than every other tower.
 - **Laser:** steady damage over time (for example a point of damage every half second) that increases the longer it stays locked on one creep, like in Defense Grid.
 - All five towers are available from wave 1.
-- Code structure: one class per tower type. Start without a shared base class, measure the duplication, then clean it up with inheritance or composition.
+- Code structure: one class per tower type, each using an attack strategy that types can share (the owner's combination of approaches 1 and 3). Start without a shared base class for towers, see what is still duplicated, then clean it up.
 
 ## Goals
 
@@ -59,11 +59,14 @@ Four new towers that each attack differently, so tower choice and placement beco
 
 1. **One class per attack kind** (strategy pattern), with stats in config. Proposed by Claude.
 2. **One `match` on tower type inside `game.gd`.** Rejected by the owner: not scalable.
-3. **One class per tower type (chosen by the owner).** Basic and sniper attack the same way, so there will be duplication. The plan measures it after all five exist and cleans it up with inheritance or composition.
+3. **One class per tower type.** Basic and sniper attack the same way, so on its own this would duplicate attack code.
+
+**Chosen (the owner's combination of 1 and 3):** one class per tower type, each holding an attack object (composition). Types that attack the same way share an attack class: basic and sniper both use single-target attacks with different numbers. What is still repeated is each tower's bookkeeping (tile, level, coins spent). That is reviewed after all five exist.
 
 ## Structure
 
-- `scripts/rules/towers/`: one class per type (`basic_tower.gd`, `cannon_tower.gd`, `railgun_tower.gd`, `sniper_tower.gd`, `laser_tower.gd`). Each one holds its tile, level and coins spent, and decides who it hits each step. There's no shared base class at first; every class has the same set of functions, so the game can treat them alike.
+- `scripts/rules/towers/`: one class per type (`basic_tower.gd`, `cannon_tower.gd`, `railgun_tower.gd`, `sniper_tower.gd`, `laser_tower.gd`). Each holds its tile, level and coins spent, and an attack object. There's no shared base class at first; every class has the same set of functions, so the game can treat them alike.
+- `scripts/rules/attacks/`: one class per kind of attack: `single_target_attack.gd` (basic, sniper), `splash_attack.gd` (cannon), `line_attack.gd` (railgun), `beam_attack.gd` (laser, which remembers its target and how long it has held it). An attack decides who gets hit and for how much; it is tested on its own.
 - `game_config.gd` holds every type's price, range and levels, keyed by type name, as with creep types.
 - `game.gd` asks each tower to attack each step and stays free of type-specific branches.
 - The attack signal carries what the screen needs to draw each effect (type, start, end), and `BoardView` draws an effect per type: an explosion ring, a straight beam, a long tracer, a steady laser line that thickens as it ramps.
@@ -81,7 +84,7 @@ The tests that guard the current balance stay and are re-checked after each towe
 1. **Groundwork:** tower type config, the basic tower as its own class, build menu listing types, per-type pictures and attack effects in `BoardView`. The game plays the same as before.
 2. **Cannon.** 3. **Railgun.** 4. **Sniper.** 5. **Laser.** Each with tests, picture, effect, balance check and wiki page.
 6. **Balance pass** across all five types.
-7. **Duplication review and clean-up** (inheritance or composition), with the owner choosing after seeing the duplicated code.
+7. **Duplication review and clean-up** of what the tower classes still repeat (tile, level, coins spent): a shared base class or a shared component, with the owner choosing after seeing the code.
 
 ## Left to the builder
 
