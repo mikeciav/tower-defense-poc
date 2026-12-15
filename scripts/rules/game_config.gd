@@ -42,6 +42,6 @@ var tower_levels: Array[TowerLevel] = [
 var tower_range: float = 1.5      # tiles, center to center
 var sell_refund: float = 0.5      # share of everything paid that selling gives back
 
-# 9 x 12 fills the screen. For a bigger board, also shrink BoardView.TILE_SIZE.
+# 9 x 15 fills the screen. For a bigger board, also shrink BoardView.TILE_SIZE.
 var columns: int = 9
-var rows: int = 12
+var rows: int = 15

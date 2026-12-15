@@ -118,7 +118,7 @@ func _test_no_building_during_wave() -> void:
 
 func _test_menu_stays_on_screen() -> void:
 	await _open_game()
-	for tile in [Vector2i(0, 0), Vector2i(8, 0), Vector2i(0, 11), Vector2i(8, 11)]:
+	for tile in [Vector2i(0, 0), Vector2i(8, 0), Vector2i(0, 14), Vector2i(8, 14)]:
 		await _tap_tile(tile)
 		expect(_menu.visible, "menu opens on %s" % tile)
 		var panel: Rect2 = _menu.get_node("%Panel").get_global_rect()

@@ -3,9 +3,20 @@ extends "res://tests/support/headless_test.gd"
 # The straight route runs down column 4, so a tower in column 5 or 3 is right beside it.
 const BESIDE := Vector2i(5, 3)
 
-# Beats the default game without a single leak, in build order. Found by a search, not by hand.
+# Beats the default game, in build order (a tile already built on gets upgraded). Found by a
+# search, not by hand.
 # If changing the numbers breaks this test, check that the game can still be won.
 const WINNING_MAZE: Array[Vector2i] = [
+	Vector2i(5, 10), Vector2i(5, 12), Vector2i(3, 14), Vector2i(3, 6), Vector2i(2, 9), Vector2i(5, 7),
+	Vector2i(3, 12), Vector2i(2, 5), Vector2i(3, 5), Vector2i(3, 8), Vector2i(4, 0), Vector2i(3, 11),
+	Vector2i(0, 9), Vector2i(2, 11), Vector2i(8, 12), Vector2i(5, 4), Vector2i(5, 1), Vector2i(7, 12),
+	Vector2i(1, 3), Vector2i(4, 12), Vector2i(4, 9), Vector2i(6, 12), Vector2i(6, 9), Vector2i(7, 10),
+	Vector2i(1, 9), Vector2i(4, 0), Vector2i(8, 6), Vector2i(7, 6), Vector2i(6, 6), Vector2i(5, 9),
+	Vector2i(3, 9), Vector2i(7, 8), Vector2i(4, 3), Vector2i(5, 4), Vector2i(6, 9), Vector2i(4, 1),
+	Vector2i(7, 10), Vector2i(7, 7), Vector2i(7, 10), Vector2i(1, 3), Vector2i(6, 8), Vector2i(6, 3),
+	Vector2i(1, 9), Vector2i(8, 4), Vector2i(1, 2), Vector2i(4, 14), Vector2i(5, 7), Vector2i(1, 7),
+	Vector2i(5, 3), Vector2i(8, 2), Vector2i(4, 3), Vector2i(5, 2),
+] = [
 	Vector2i(4, 5), Vector2i(4, 1), Vector2i(4, 0), Vector2i(5, 11), Vector2i(5, 9), Vector2i(5, 10),
 	Vector2i(5, 0), Vector2i(3, 10), Vector2i(2, 2), Vector2i(4, 8), Vector2i(2, 0), Vector2i(7, 8),
 	Vector2i(2, 11), Vector2i(7, 3), Vector2i(2, 1), Vector2i(5, 6), Vector2i(2, 3), Vector2i(2, 8),
