@@ -68,6 +68,20 @@ var tower_types: Dictionary[String, TowerType] = {
 		TowerLevel.new(35, 6, 0.5),
 		TowerLevel.new(50, 8, 0.5),
 	] as Array[TowerLevel], {max_power = 4}),
+	# Auras never attack (damage and cooldown are unused). Each buffs every other non-aura tower up
+	# to aura_ranges[level - 1] tiles away in any direction, diagonals included (a square), by
+	# aura_bonuses[level - 1]: more attacks per second for "speed", more damage for "damage".
+	# Auras of the same kind add up.
+	"speed_aura": TowerType.new("Speed Aura", 0.0, [
+		TowerLevel.new(25, 0, 0.0),
+		TowerLevel.new(35, 0, 0.0),
+		TowerLevel.new(50, 0, 0.0),
+	] as Array[TowerLevel], {aura = "speed", aura_ranges = [2.0, 3.0, 4.0], aura_bonuses = [0.2, 0.35, 0.5]}),
+	"damage_aura": TowerType.new("Damage Aura", 0.0, [
+		TowerLevel.new(25, 0, 0.0),
+		TowerLevel.new(35, 0, 0.0),
+		TowerLevel.new(50, 0, 0.0),
+	] as Array[TowerLevel], {aura = "damage", aura_ranges = [2.0, 3.0, 4.0], aura_bonuses = [0.2, 0.35, 0.5]}),
 }
 var sell_refund: float = 0.5      # share of everything paid that selling gives back
 

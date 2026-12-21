@@ -39,6 +39,7 @@ func _run_all() -> void:
 	await _test_menu_lists_every_type()
 	await _test_tower_menu_shows_its_targeting()
 	await _test_choosing_a_targeting_mode()
+	await _test_aura_menu_shows_range_not_targeting()
 
 
 func _test_tap_opens_menu() -> void:
@@ -209,7 +210,7 @@ func _test_towers_cannot_be_tapped_during_wave() -> void:
 
 func _test_menu_lists_every_type() -> void:
 	var types := GameConfig.new().tower_types.keys()
-	expect_eq(types.size(), 5, "five tower types")
+	expect_eq(types.size(), 7, "seven tower types")
 	await _open_game(1000)
 	for tile in [Vector2i(0, 0), Vector2i(10, 0), Vector2i(0, 16), Vector2i(10, 16), Vector2i(5, 8)]:
 		await _tap_tile(tile)
@@ -260,6 +261,19 @@ func _test_choosing_a_targeting_mode() -> void:
 	var highlighted := Game.Targeting.values().filter(func(mode: int) -> bool:
 		return _menu.targeting_button(mode).button_pressed)
 	expect_eq(highlighted, [Game.Targeting.FIRST], "another tower shows only its own mode")
+
+
+func _test_aura_menu_shows_range_not_targeting() -> void:
+	await _open_game(1000)
+	_game.build_tower(TILE, "speed_aura")
+	await _tap_tile(TILE)
+	expect(_menu.visible and _upgrade.visible and _sell.visible, "aura can be upgraded and sold")
+	expect(not _menu.targeting_button(Game.Targeting.FIRST).is_visible_in_tree(), "no targeting for an aura")
+	expect_eq(_menu.ring_radius, 2.5 * BoardView.TILE_SIZE, "range square reaches the outer edge of the 5 x 5 area")
+	_menu.close()
+	_game.build_tower(Vector2i(2, 3))
+	await _tap_tile(Vector2i(2, 3))
+	expect_eq(_menu.ring_radius, 0.0, "no ring for an attacking tower")
 
 
 func _build_button() -> Button:

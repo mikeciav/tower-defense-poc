@@ -20,6 +20,7 @@ const TARGETING_NAMES := {  # button text for each Game.Targeting mode
 }
 const HIGHLIGHT := Color("ffd166")
 
+var ring_radius := 0.0  # pixels: half the width of the square an aura covers, drawn while open
 var _tile: Vector2i
 var _anchor: Vector2
 
@@ -56,15 +57,18 @@ func open_build(tile: Vector2i, anchor: Vector2, options: Array[Dictionary]) -> 
 		old.queue_free()
 	for option in options:
 		var button := Button.new()
-		button.text = "%s - %d coins" % [option.name, option.cost]
+		button.text = "%s\n%d coins" % [option.name, option.cost]  # two lines, so two columns fit
 		button.disabled = not option.affordable
 		button.icon = option.icon
 		button.add_theme_constant_override("icon_max_width", 64)
 		button.custom_minimum_size = Vector2(0, BUTTON_HEIGHT)
-		button.add_theme_font_size_override("font_size", 32)
+		button.add_theme_font_size_override("font_size", 28)
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.set_meta("type", option.type)
 		button.pressed.connect(_choose_tower.bind(option.type))
 		%BuildButtons.add_child(button)
+	ring_radius = 0.0
 	_open(tile, anchor, [%BuildButtons])
 
 
@@ -88,7 +92,8 @@ func build_button(type: String) -> Button:
 
 ## For a tile with a tower. upgrade_cost is -1 at max level.
 func open_tower(tile: Vector2i, anchor: Vector2, next_level: int, upgrade_cost: int, affordable: bool,
-		refund: int, targeting: Game.Targeting) -> void:
+		refund: int, targeting: Game.Targeting, aura_radius: float = 0.0) -> void:
+	ring_radius = aura_radius
 	for button in %TargetingGrid.get_children():  # set every one: the group only updates on taps
 		button.set_pressed_no_signal(button.get_meta("mode") == targeting)
 	if upgrade_cost == -1:
@@ -97,7 +102,8 @@ func open_tower(tile: Vector2i, anchor: Vector2, next_level: int, upgrade_cost: 
 		%UpgradeButton.text = "Upgrade to level %d - %d coins" % [next_level, upgrade_cost]
 	%UpgradeButton.disabled = upgrade_cost == -1 or not affordable
 	%SellButton.text = "Sell - %d coins back" % refund
-	_open(tile, anchor, [%TargetingGrid, %UpgradeButton, %SellButton])
+	var parts := [%UpgradeButton, %SellButton] if aura_radius > 0.0 else [%TargetingGrid, %UpgradeButton, %SellButton]
+	_open(tile, anchor, parts)
 
 
 func _open(tile: Vector2i, anchor: Vector2, buttons: Array) -> void:
@@ -125,6 +131,10 @@ func _gui_input(event: InputEvent) -> void:
 func _draw() -> void:
 	var tile_size := Vector2.ONE * BoardView.TILE_SIZE
 	draw_rect(Rect2(_anchor - tile_size / 2.0, tile_size), Color.WHITE, false, 4.0)
+	if ring_radius > 0.0:
+		var area := Rect2(_anchor - Vector2.ONE * ring_radius, Vector2.ONE * ring_radius * 2.0)
+		draw_rect(area, Color(1, 1, 1, 0.12))
+		draw_rect(area, Color(1, 1, 1, 0.8), false, 3.0)
 
 
 ## Above the tile, or below it when there's no room above.
@@ -135,6 +145,8 @@ func _place_panel() -> void:
 	var top := _anchor.y - offset - panel.size.y
 	if top < GAP:
 		top = _anchor.y + offset
+	# Never off screen, even if a very tall menu has to cover the tile to fit.
+	top = clampf(top, GAP, maxf(GAP, size.y - panel.size.y - GAP))
 	var left := clampf(_anchor.x - panel.size.x / 2.0, GAP, size.x - panel.size.x - GAP)
 	panel.position = Vector2(left, top)
 

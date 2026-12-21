@@ -35,6 +35,8 @@ var tower_classes := {
 	"railgun": RailgunTower,
 	"sniper": SniperTower,
 	"laser": LaserTower,
+	"speed_aura": SpeedAuraTower,
+	"damage_aura": DamageAuraTower,
 }
 var creeps: Array[Creep] = []
 var bombs: Array[Bomb] = []  # in the air
@@ -76,8 +78,38 @@ func build_tower(tile: Vector2i, type: String = "basic") -> bool:
 	return true
 
 
+## A tower's damage and seconds between attacks at its level, with the auras around it applied.
+## Every attack gets its numbers from here.
 func stats_for(tower) -> TowerLevel:
-	return config.tower_types[tower.type].levels[tower.level - 1]
+	var stats: TowerLevel = config.tower_types[tower.type].levels[tower.level - 1]
+	if is_aura(tower):
+		return stats
+	return TowerLevel.new(stats.cost, roundi(stats.damage * (1.0 + aura_bonus(tower, "damage"))),
+		stats.cooldown / (1.0 + aura_bonus(tower, "speed")))
+
+
+func is_aura(tower) -> bool:
+	return config.tower_types[tower.type].options.has("aura")
+
+
+## How many tiles an aura tower reaches in every direction, diagonals included, or 0 for other
+## towers. A range of 2 covers a 5 x 5 square.
+func aura_range(tower) -> float:
+	if not is_aura(tower):
+		return 0.0
+	return config.tower_types[tower.type].options.aura_ranges[tower.level - 1]
+
+
+## The total bonus from every aura of this kind ("speed" or "damage") that reaches the tower.
+func aura_bonus(tower, kind: String) -> float:
+	var total := 0.0
+	for aura in towers:
+		var options: Dictionary = config.tower_types[aura.type].options
+		var offset: Vector2i = (aura.tile - tower.tile).abs()
+		# A square reach: up to aura_range tiles across, down or diagonally.
+		if options.get("aura") == kind and maxi(offset.x, offset.y) <= aura_range(aura):
+			total += options.aura_bonuses[aura.level - 1]
+	return total
 
 
 func range_for(tower) -> float:
