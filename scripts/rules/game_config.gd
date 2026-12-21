@@ -42,12 +42,13 @@ var tower_types: Dictionary[String, TowerType] = {
 		TowerLevel.new(15, 15, 0.85),
 		TowerLevel.new(20, 22, 0.72),
 	] as Array[TowerLevel]),
-	# Hits every creep within splash_radius tiles of its target.
+	# Hits every creep within splash_radius tiles of where its bomb lands.
+	# Its bombs take bomb_seconds to land, aimed where the target will be by then.
 	"cannon": TowerType.new("Cannon", 2.0, [
-		TowerLevel.new(20, 12, 1.6),
-		TowerLevel.new(30, 18, 1.4),
-		TowerLevel.new(40, 26, 1.2),
-	] as Array[TowerLevel], {splash_radius = 2.0}),
+		TowerLevel.new(20, 15, 1.6),
+		TowerLevel.new(30, 22, 1.4),
+		TowerLevel.new(40, 32, 1.2),
+	] as Array[TowerLevel], {splash_radius = 2.0, bomb_seconds = 0.5}),
 	# Fires a line from the tower through its target, line_length tiles long. Every creep within
 	# half of line_width of it is hit.
 	"railgun": TowerType.new("Railgun", 2.5, [

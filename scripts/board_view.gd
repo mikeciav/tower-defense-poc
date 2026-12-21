@@ -8,6 +8,26 @@ signal tower_tapped(tile: Vector2i)
 const TILE_SIZE := 64
 const SHOT_SECONDS := 0.1
 
+# On the board, each tower is a base that stays still and a turret, drawn pointing UP, that turns
+# to face what it last attacked. TOWERS are the whole pictures, used for the build menu.
+const BASES := {
+	"basic": preload("res://assets/towers/base_basic.svg"),
+	"cannon": preload("res://assets/towers/base_cannon.svg"),
+	"railgun": preload("res://assets/towers/base_railgun.svg"),
+	"sniper": preload("res://assets/towers/base_sniper.svg"),
+	"laser": preload("res://assets/towers/base_laser.svg"),
+}
+const TURRETS := {
+	"basic": preload("res://assets/towers/turret_basic.svg"),
+	"cannon": preload("res://assets/towers/turret_cannon.svg"),
+	"railgun": preload("res://assets/towers/turret_railgun.svg"),
+	"sniper": preload("res://assets/towers/turret_sniper.svg"),
+	"laser": preload("res://assets/towers/turret_laser.svg"),
+}
+const UP := -PI / 2.0  # the angle turrets start at, and the direction their pictures point
+const TURN_SPEED := 14.0  # radians per second
+const BOMB := preload("res://assets/towers/bomb.svg")
+const BOMB_ARC := 1.2  # how high a bomb flies at the top of its arc, in tiles
 const TOWERS := {  # one picture for each type in GameConfig.tower_types
 	"basic": preload("res://assets/tower.svg"),
 	"cannon": preload("res://assets/cannon.svg"),
@@ -19,13 +39,13 @@ const TOWERS := {  # one picture for each type in GameConfig.tower_types
 # _on_tower_attacked and how far through its life it is (1.0 = just fired, 0.0 = gone).
 const EFFECTS := {
 	"basic": "_draw_bolt",
-	"cannon": "_draw_blast",
+	"cannon": "_draw_launch",
 	"railgun": "_draw_rail",
 	"sniper": "_draw_tracer",
 	"laser": "_draw_laser_hit",
 }
 # The laser's beam itself is drawn every frame from laser_beams(); its effect is just a flash per hit.
-const EFFECT_SECONDS := {"cannon": 0.35, "railgun": 0.3, "sniper": 0.25, "laser": 0.15}  # how long an effect stays; SHOT_SECONDS otherwise
+const EFFECT_SECONDS := {"cannon": 0.12, "blast": 0.35, "railgun": 0.3, "sniper": 0.25, "laser": 0.15}  # how long an effect stays; SHOT_SECONDS otherwise
 const CREEPS := {  # one picture for each type in GameConfig.creep_types
 	"normal": preload("res://assets/creep_normal.svg"),
 	"tough": preload("res://assets/creep_tough.svg"),
@@ -48,12 +68,15 @@ const LEVEL_DOT_COLOR := Color("ffd166")
 var _game: Game
 var _shots: Array[Dictionary] = []  # type, from, to, power, seconds_left, duration
 var _greyed: Array[Vector2i] = []   # open tiles that would wall off the route
+var _facing := {}  # tower -> the angle its turret points now
+var _aim := {}  # tower -> the angle its turret is turning toward
 
 
 func setup(game: Game) -> void:
 	_game = game
 	custom_minimum_size = Vector2(game.config.columns, game.config.rows) * TILE_SIZE
 	game.tower_attacked.connect(_on_tower_attacked)
+	game.bomb_landed.connect(_on_bomb_landed)
 	game.changed.connect(_refresh_greyed)
 	_refresh_greyed()
 
@@ -78,7 +101,23 @@ func _gui_input(event: InputEvent) -> void:
 			tile_tapped.emit(tile)
 
 
+## Where a tower's turret points right now. Turrets start pointing UP.
+func turret_angle(tower) -> float:
+	return _facing.get(tower, UP)
+
+
+## Where a bomb is drawn: along the straight line from cannon to landing spot, lifted into an
+## arc that peaks halfway. In tile units.
+func bomb_spot(bomb: Bomb) -> Vector2:
+	var t := clampf(bomb.progress(), 0.0, 1.0)
+	return bomb.from.lerp(bomb.to, t) + Vector2(0, -BOMB_ARC * sin(PI * t))
+
+
 func _process(delta: float) -> void:
+	for beam in laser_beams():  # a locked laser keeps tracking its creep
+		_aim[_game.tower_at(Vector2i(beam.from))] = (beam.to - beam.from).angle()
+	for tower in _game.towers:
+		_facing[tower] = rotate_toward(turret_angle(tower), _aim.get(tower, UP), TURN_SPEED * delta)
 	for shot in _shots:
 		shot.seconds_left -= delta
 	_shots = _shots.filter(func(shot: Dictionary) -> bool: return shot.seconds_left > 0.0)
@@ -92,7 +131,8 @@ func _draw() -> void:
 		for x in _game.config.columns:
 			_draw_tile(Vector2i(x, y))
 	for tower in _game.towers:
-		_draw_sprite(TOWERS.get(tower.type, TOWERS.basic), tower.tile)  # basic if a type has none
+		_draw_sprite(BASES.get(tower.type, BASES.basic), tower.tile)  # basic if a type has none
+		_draw_turret(tower)
 		_draw_level(tower)
 	for creep in _game.creeps:
 		_draw_sprite(CREEPS[creep.type], _game.board.position_at(creep.distance))
@@ -101,8 +141,11 @@ func _draw() -> void:
 			_draw_health_bar(creep)
 	for beam in laser_beams():
 		_draw_beam(beam)
+	for bomb in _game.bombs:
+		_draw_bomb(bomb)
 	for shot in _shots:
-		call(EFFECTS.get(shot.type, EFFECTS.basic), shot, shot.seconds_left / shot.duration)
+		var effect: String = "_draw_blast" if shot.type == "blast" else EFFECTS.get(shot.type, EFFECTS.basic)
+		call(effect, shot, shot.seconds_left / shot.duration)
 
 
 func _refresh_greyed() -> void:
@@ -162,11 +205,30 @@ func _draw_bolt(shot: Dictionary, life: float) -> void:
 	draw_line(_to_pixels(shot.from), _to_pixels(shot.to), Color(SHOT_COLOR, life), 6.0, true)
 
 
-## The cannon's attack: a shell trail, then a ring the size of the blast that grows and fades.
+func _draw_turret(tower) -> void:
+	var size_px := Vector2.ONE * TILE_SIZE
+	draw_set_transform(_to_pixels(tower.tile), turret_angle(tower) - UP)
+	draw_texture_rect(TURRETS.get(tower.type, TURRETS.basic), Rect2(-size_px / 2.0, size_px), false)
+	draw_set_transform(Vector2.ZERO)
+
+
+## A bomb in the air, with its shadow on the ground below.
+func _draw_bomb(bomb: Bomb) -> void:
+	var ground := _to_pixels(bomb.from.lerp(bomb.to, clampf(bomb.progress(), 0.0, 1.0)))
+	draw_circle(ground, TILE_SIZE * 0.18, Color(0, 0, 0, 0.3))
+	var size_px := Vector2.ONE * TILE_SIZE * 0.5
+	draw_texture_rect(BOMB, Rect2(_to_pixels(bomb_spot(bomb)) - size_px / 2.0, size_px), false)
+
+
+## The cannon firing: a puff at the cannon. The bomb itself is drawn from Game.bombs.
+func _draw_launch(shot: Dictionary, life: float) -> void:
+	draw_circle(_to_pixels(shot.from), TILE_SIZE * 0.3 * (1.5 - life), Color(Color.WHITE, life * 0.5))
+
+
+## A bomb landing: a ring the size of the blast that grows and fades.
 func _draw_blast(shot: Dictionary, life: float) -> void:
 	var center := _to_pixels(shot.to)
 	var radius: float = _game.config.tower_types.cannon.options.splash_radius * TILE_SIZE
-	draw_line(_to_pixels(shot.from), center, Color(SHOT_COLOR, life * 0.6), 4.0, true)
 	draw_circle(center, radius * (1.0 - life * 0.5), Color(BLAST_COLOR, life * 0.25))
 	draw_arc(center, radius * (1.0 - life * 0.5), 0.0, TAU, 48, Color(BLAST_COLOR, life), 4.0, true)
 
@@ -208,6 +270,12 @@ func _draw_laser_hit(shot: Dictionary, life: float) -> void:
 	draw_circle(_to_pixels(shot.to), 10.0 + 4.0 * shot.power * life, Color(LASER_COLOR, life * 0.6))
 
 
+func _on_bomb_landed(at: Vector2) -> void:
+	_shots.append({type = "blast", from = at, to = at, power = 1.0, seconds_left = EFFECT_SECONDS.blast,
+		duration = EFFECT_SECONDS.blast})
+
+
 func _on_tower_attacked(type: String, from: Vector2, to: Vector2, power: float) -> void:
+	_aim[_game.tower_at(Vector2i(from))] = (to - from).angle()
 	var duration: float = EFFECT_SECONDS.get(type, SHOT_SECONDS)
 	_shots.append({type = type, from = from, to = to, power = power, seconds_left = duration, duration = duration})
