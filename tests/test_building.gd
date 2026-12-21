@@ -40,6 +40,7 @@ func _run_all() -> void:
 	await _test_tower_menu_shows_its_targeting()
 	await _test_choosing_a_targeting_mode()
 	await _test_aura_menu_shows_range_not_targeting()
+	await _test_tapping_a_tower_never_upgrades_it()
 
 
 func _test_tap_opens_menu() -> void:
@@ -274,6 +275,20 @@ func _test_aura_menu_shows_range_not_targeting() -> void:
 	_game.build_tower(Vector2i(2, 3))
 	await _tap_tile(Vector2i(2, 3))
 	expect_eq(_menu.ring_radius, 0.0, "no ring for an attacking tower")
+
+
+## A tap only opens the menu. Upgrading takes a second tap on the Upgrade button.
+func _test_tapping_a_tower_never_upgrades_it() -> void:
+	for type in GameConfig.new().tower_types:
+		for tile in [TILE, Vector2i(5, 9), Vector2i(8, 15), Vector2i(2, 0)]:
+			await _open_game(1000)
+			if not _game.build_tower(tile, type):
+				continue
+			await _tap_tile(tile)
+			expect(_menu.visible, "%s on %s: tap opens the menu" % [type, tile])
+			expect_eq(_game.tower_at(tile).level, 1, "%s on %s: tap didn't upgrade" % [type, tile])
+			var panel: Rect2 = _menu.get_node("%Panel").get_global_rect()
+			expect(not panel.has_point(_tile_position(tile)), "%s on %s: menu doesn't cover the tower: %s" % [type, tile, panel])
 
 
 func _build_button() -> Button:
