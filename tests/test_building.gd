@@ -206,8 +206,9 @@ func _test_towers_cannot_be_tapped_during_wave() -> void:
 
 
 func _test_menu_lists_every_type() -> void:
-	var types := ["basic", "t2", "t3", "t4", "t5"]
-	await _open_game(1000, types.slice(1))
+	var types := GameConfig.new().tower_types.keys()
+	expect_eq(types.size(), 5, "five tower types")
+	await _open_game(1000)
 	for tile in [Vector2i(0, 0), Vector2i(10, 0), Vector2i(0, 16), Vector2i(10, 16), Vector2i(5, 8)]:
 		await _tap_tile(tile)
 		expect(_menu.visible, "menu opens on %s" % tile)
@@ -220,8 +221,8 @@ func _test_menu_lists_every_type() -> void:
 				expect(button.size.y >= 72.0, "%s button tall enough to tap: %s" % [type, button.size.y])
 		_menu.close()
 	await _tap_tile(Vector2i(0, 3))
-	await _tap(_menu.build_button("t3").get_global_rect().get_center())
-	expect_eq(_game.tower_at(Vector2i(0, 3)).type, "t3", "tapping the third button builds that type")
+	await _tap(_menu.build_button(types[2]).get_global_rect().get_center())
+	expect_eq(_game.tower_at(Vector2i(0, 3)).type, types[2], "tapping the third button builds that type")
 
 
 func _build_button() -> Button:
