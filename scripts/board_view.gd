@@ -18,6 +18,7 @@ const BASES := {
 	"laser": preload("res://assets/towers/base_laser.svg"),
 	"speed_aura": preload("res://assets/towers/base_speed_aura.svg"),
 	"damage_aura": preload("res://assets/towers/base_damage_aura.svg"),
+	"freeze": preload("res://assets/towers/base_freeze.svg"),
 }
 const TURRETS := {
 	"basic": preload("res://assets/towers/turret_basic.svg"),
@@ -27,12 +28,18 @@ const TURRETS := {
 	"laser": preload("res://assets/towers/turret_laser.svg"),
 	"speed_aura": preload("res://assets/towers/turret_speed_aura.svg"),
 	"damage_aura": preload("res://assets/towers/turret_damage_aura.svg"),
+	"freeze": preload("res://assets/towers/turret_freeze.svg"),
 }
 const BADGE_COLORS := {"speed": Color("5ec8ff"), "damage": Color("ff6b6b")}
 const UP := -PI / 2.0  # the angle turrets start at, and the direction their pictures point
 const TURN_SPEED := 14.0  # radians per second
-const BOMB := preload("res://assets/towers/bomb.svg")
-const BOMB_ARC := 1.2  # how high a bomb flies at the top of its arc, in tiles
+const BOMBS := {  # what each splash tower throws
+	"cannon": preload("res://assets/towers/bomb.svg"),
+	"freeze": preload("res://assets/towers/ice_ball.svg"),
+}
+const BLAST_COLORS := {"cannon": Color("ff8c42"), "freeze": Color("8fdcff")}
+const SLOWED_TINT := Color("8fd0ff")
+const BOMB_ARC := 1.2  # how high a half-second bomb flies at the top of its arc, in tiles; faster ones fly lower
 const TOWERS := {  # one picture for each type in GameConfig.tower_types
 	"basic": preload("res://assets/tower.svg"),
 	"cannon": preload("res://assets/cannon.svg"),
@@ -41,6 +48,7 @@ const TOWERS := {  # one picture for each type in GameConfig.tower_types
 	"laser": preload("res://assets/laser.svg"),
 	"speed_aura": preload("res://assets/speed_aura.svg"),
 	"damage_aura": preload("res://assets/damage_aura.svg"),
+	"freeze": preload("res://assets/freeze.svg"),
 }
 # The function that draws one attack, for each tower type. It gets the attack's dictionary from
 # _on_tower_attacked and how far through its life it is (1.0 = just fired, 0.0 = gone).
@@ -52,6 +60,7 @@ const EFFECTS := {
 	"laser": "_draw_laser_hit",
 	"speed_aura": "_draw_bolt",  # auras never attack; listed so every type has an entry
 	"damage_aura": "_draw_bolt",
+	"freeze": "_draw_launch",
 }
 # The laser's beam itself is drawn every frame from laser_beams(); its effect is just a flash per hit.
 const EFFECT_SECONDS := {"cannon": 0.12, "blast": 0.35, "railgun": 0.3, "sniper": 0.25, "laser": 0.15}  # how long an effect stays; SHOT_SECONDS otherwise
@@ -66,7 +75,6 @@ const GREYED_COLOR := Color("6f7a80")
 const START_COLOR := Color("5aa9e6")
 const EXIT_COLOR := Color("f4a259")
 const SHOT_COLOR := Color("ffe08a")
-const BLAST_COLOR := Color("ff8c42")
 const RAIL_COLOR := Color("6ee7ff")
 const LASER_COLOR := Color("ff4d6d")
 const HEALTH_COLOR := Color("7ef29a")
@@ -130,7 +138,7 @@ func turret_angle(tower) -> float:
 ## arc that peaks halfway. In tile units.
 func bomb_spot(bomb: Bomb) -> Vector2:
 	var t := clampf(bomb.progress(), 0.0, 1.0)
-	return bomb.from.lerp(bomb.to, t) + Vector2(0, -BOMB_ARC * sin(PI * t))
+	return bomb.from.lerp(bomb.to, t) + Vector2(0, -BOMB_ARC * (bomb.flight / 0.5) * sin(PI * t))
 
 
 func _process(delta: float) -> void:
@@ -156,7 +164,11 @@ func _draw() -> void:
 		_draw_level(tower)
 		_draw_badges(tower)
 	for creep in _game.creeps:
-		_draw_sprite(CREEPS[creep.type], _game.board.position_at(creep.distance))
+		var at := _game.board.position_at(creep.distance)
+		_draw_sprite(CREEPS[creep.type], at)
+		if creep.slow > 0.0:  # an icy ring, rather than a tint that would hide the creep's own color
+			draw_arc(_to_pixels(at), TILE_SIZE * 0.36, 0.0, TAU, 32, Color(SLOWED_TINT, 0.9), 4.0, true)
+			draw_circle(_to_pixels(at), TILE_SIZE * 0.36, Color(SLOWED_TINT, 0.18))
 	for creep in _game.creeps:  # after all creeps, so none of them covers a bar
 		if creep.health_left() < 1.0:
 			_draw_health_bar(creep)
@@ -194,9 +206,9 @@ func _tile_color(tile: Vector2i) -> Color:
 	return OPEN_COLOR
 
 
-func _draw_sprite(texture: Texture2D, at: Vector2) -> void:
+func _draw_sprite(texture: Texture2D, at: Vector2, tint: Color = Color.WHITE) -> void:
 	var size_px := Vector2.ONE * TILE_SIZE
-	draw_texture_rect(texture, Rect2(_to_pixels(at) - size_px / 2.0, size_px), false)
+	draw_texture_rect(texture, Rect2(_to_pixels(at) - size_px / 2.0, size_px), false, tint)
 
 
 ## One dot per level, along the bottom of the tower.
@@ -248,7 +260,7 @@ func _draw_bomb(bomb: Bomb) -> void:
 	var ground := _to_pixels(bomb.from.lerp(bomb.to, clampf(bomb.progress(), 0.0, 1.0)))
 	draw_circle(ground, TILE_SIZE * 0.18, Color(0, 0, 0, 0.3))
 	var size_px := Vector2.ONE * TILE_SIZE * 0.5
-	draw_texture_rect(BOMB, Rect2(_to_pixels(bomb_spot(bomb)) - size_px / 2.0, size_px), false)
+	draw_texture_rect(BOMBS.get(bomb.type, BOMBS.cannon), Rect2(_to_pixels(bomb_spot(bomb)) - size_px / 2.0, size_px), false)
 
 
 ## The cannon firing: a puff at the cannon. The bomb itself is drawn from Game.bombs.
@@ -259,9 +271,10 @@ func _draw_launch(shot: Dictionary, life: float) -> void:
 ## A bomb landing: a ring the size of the blast that grows and fades.
 func _draw_blast(shot: Dictionary, life: float) -> void:
 	var center := _to_pixels(shot.to)
-	var radius: float = _game.config.tower_types.cannon.options.splash_radius * TILE_SIZE
-	draw_circle(center, radius * (1.0 - life * 0.5), Color(BLAST_COLOR, life * 0.25))
-	draw_arc(center, radius * (1.0 - life * 0.5), 0.0, TAU, 48, Color(BLAST_COLOR, life), 4.0, true)
+	var color: Color = BLAST_COLORS.get(shot.get("bomb_type", "cannon"), BLAST_COLORS.cannon)
+	var radius: float = _game.config.tower_types[shot.get("bomb_type", "cannon")].options.splash_radius * TILE_SIZE
+	draw_circle(center, radius * (1.0 - life * 0.5), Color(color, life * 0.25))
+	draw_arc(center, radius * (1.0 - life * 0.5), 0.0, TAU, 48, Color(color, life), 4.0, true)
 
 
 ## The railgun's attack: a wide bright line the full length of the shot.
@@ -301,8 +314,8 @@ func _draw_laser_hit(shot: Dictionary, life: float) -> void:
 	draw_circle(_to_pixels(shot.to), 10.0 + 4.0 * shot.power * life, Color(LASER_COLOR, life * 0.6))
 
 
-func _on_bomb_landed(at: Vector2) -> void:
-	_shots.append({type = "blast", from = at, to = at, power = 1.0, seconds_left = EFFECT_SECONDS.blast,
+func _on_bomb_landed(at: Vector2, type: String) -> void:
+	_shots.append({type = "blast", bomb_type = type, from = at, to = at, power = 1.0, seconds_left = EFFECT_SECONDS.blast,
 		duration = EFFECT_SECONDS.blast})
 
 
