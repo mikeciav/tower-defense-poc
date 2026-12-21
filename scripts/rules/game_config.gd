@@ -68,6 +68,13 @@ var tower_types: Dictionary[String, TowerType] = {
 		TowerLevel.new(35, 6, 0.5),
 		TowerLevel.new(50, 8, 0.5),
 	] as Array[TowerLevel], {max_power = 4}),
+	# Lobs a fast ice ball that hits every creep within splash_radius where it lands, slowing each
+	# one by slows[level - 1] (0.3 = 30% slower) for slow_seconds. Slows don't add up.
+	"freeze": TowerType.new("Freeze", 2.0, [
+		TowerLevel.new(25, 4, 1.6),
+		TowerLevel.new(35, 6, 1.4),
+		TowerLevel.new(50, 8, 1.2),
+	] as Array[TowerLevel], {splash_radius = 2.0, bomb_seconds = 0.25, slows = [0.3, 0.4, 0.5], slow_seconds = 5.0}),
 	# Auras never attack (damage and cooldown are unused). Each buffs every other non-aura tower up
 	# to aura_ranges[level - 1] tiles away in any direction, diagonals included (a square), by
 	# aura_bonuses[level - 1]: more attacks per second for "speed", more damage for "damage".

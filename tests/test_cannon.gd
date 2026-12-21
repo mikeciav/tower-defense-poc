@@ -53,7 +53,7 @@ func _test_launch_and_landing_events() -> void:
 	game.build_tower(BESIDE, "cannon")
 	var launches := record_attacks(game)
 	var landings: Array[Vector2] = []
-	game.bomb_landed.connect(func(at: Vector2) -> void: landings.append(at))
+	game.bomb_landed.connect(func(at: Vector2, _type: String) -> void: landings.append(at))
 	start(game)
 	var target := creep_at(game, 4.0)
 	game.advance(Game.STEP)

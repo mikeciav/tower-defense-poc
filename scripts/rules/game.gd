@@ -8,7 +8,7 @@ signal finished(won: bool)
 # from: the tower. to: where the attack lands or ends. power: how strong this attack is compared
 # with the tower's normal one (1.0). All positions in tile units.
 signal tower_attacked(type: String, from: Vector2, to: Vector2, power: float)
-signal bomb_landed(at: Vector2)  # in tile units
+signal bomb_landed(at: Vector2, type: String)  # in tile units; type is the tower that fired it
 
 enum Phase { BUILDING, WAVE, WON, LOST }
 # Which creep in range a tower picks. FIRST and LAST are about the way left to the exit,
@@ -37,6 +37,7 @@ var tower_classes := {
 	"laser": LaserTower,
 	"speed_aura": SpeedAuraTower,
 	"damage_aura": DamageAuraTower,
+	"freeze": FreezeTower,
 }
 var creeps: Array[Creep] = []
 var bombs: Array[Bomb] = []  # in the air
@@ -231,7 +232,8 @@ func _health_scale() -> float:
 
 func _move_creeps() -> void:
 	for creep in creeps.duplicate():
-		creep.distance += creep.speed * STEP
+		creep.distance += creep.current_speed() * STEP
+		creep.wear_off(STEP)
 		if creep.distance >= board.route_length():
 			creeps.erase(creep)
 			_lose_life()
@@ -299,7 +301,7 @@ func launch(bomb: Bomb) -> void:
 
 ## Where a creep will be after this many seconds if it keeps walking. For aiming bombs.
 func future_position(creep: Creep, seconds: float) -> Vector2:
-	return board.position_at(creep.distance + creep.speed * seconds)
+	return board.position_at(creep.distance + creep.current_speed() * seconds)
 
 
 func _land_bombs() -> void:
@@ -308,8 +310,10 @@ func _land_bombs() -> void:
 		if bomb.time_left > TIME_TOLERANCE:
 			continue
 		bombs.erase(bomb)
-		bomb_landed.emit(bomb.to)
+		bomb_landed.emit(bomb.to, bomb.type)
 		for creep in creeps_near(bomb.to, bomb.radius):
+			if bomb.slow > 0.0:
+				creep.apply_slow(bomb.slow, bomb.slow_seconds)
 			damage(creep, bomb.damage)
 
 
