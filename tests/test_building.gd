@@ -37,6 +37,8 @@ func _run_all() -> void:
 	await _test_unaffordable_upgrade_is_disabled()
 	await _test_towers_cannot_be_tapped_during_wave()
 	await _test_menu_lists_every_type()
+	await _test_tower_menu_shows_its_targeting()
+	await _test_choosing_a_targeting_mode()
 
 
 func _test_tap_opens_menu() -> void:
@@ -223,6 +225,41 @@ func _test_menu_lists_every_type() -> void:
 	await _tap_tile(Vector2i(0, 3))
 	await _tap(_menu.build_button(types[2]).get_global_rect().get_center())
 	expect_eq(_game.tower_at(Vector2i(0, 3)).type, types[2], "tapping the third button builds that type")
+
+
+func _test_tower_menu_shows_its_targeting() -> void:
+	await _open_game()
+	_game.build_tower(TILE)
+	await _tap_tile(TILE)
+	for mode in Game.Targeting.values():
+		var button: Button = _menu.targeting_button(mode)
+		expect(button != null and button.is_visible_in_tree(), "mode %d offered" % mode)
+		if button:
+			expect_eq(button.button_pressed, mode == Game.Targeting.FIRST, "only First highlighted (mode %d)" % mode)
+			expect(_main.get_viewport_rect().encloses(button.get_global_rect()), "mode %d button on screen" % mode)
+	_menu.close()
+	await _tap_tile(Vector2i(1, 3))
+	expect(not _menu.targeting_button(Game.Targeting.FIRST).is_visible_in_tree(), "no modes when building")
+
+
+func _test_choosing_a_targeting_mode() -> void:
+	await _open_game()
+	_game.build_tower(TILE)
+	await _tap_tile(TILE)
+	await _tap(_menu.targeting_button(Game.Targeting.WEAK).get_global_rect().get_center())
+	expect_eq(_game.tower_at(TILE).targeting, Game.Targeting.WEAK, "tower switched to Weak")
+	expect(_menu.visible, "menu stays open")
+	expect(_menu.targeting_button(Game.Targeting.WEAK).button_pressed, "Weak highlighted")
+	expect(not _menu.targeting_button(Game.Targeting.FIRST).button_pressed, "First no longer highlighted")
+	_menu.close()
+	await _tap_tile(TILE)
+	expect(_menu.targeting_button(Game.Targeting.WEAK).button_pressed, "reopening shows the saved mode")
+	_menu.close()
+	_game.build_tower(Vector2i(2, 3))
+	await _tap_tile(Vector2i(2, 3))
+	var highlighted := Game.Targeting.values().filter(func(mode: int) -> bool:
+		return _menu.targeting_button(mode).button_pressed)
+	expect_eq(highlighted, [Game.Targeting.FIRST], "another tower shows only its own mode")
 
 
 func _build_button() -> Button:

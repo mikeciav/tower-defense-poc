@@ -1,6 +1,6 @@
 class_name LineAttack
 extends RefCounted
-## Fires a straight line from the tower through the creep in range closest to the exit. The line
+## Fires a straight line from the tower through the creep its tower's targeting mode picks. The line
 ## is the tower type's line_length long, and hits every creep within half its line_width.
 
 var cooldown_left: float = 0.0  # seconds until it can fire again
@@ -16,7 +16,7 @@ func update(tower, game: Game) -> void:
 	if cooldown_left > Game.TIME_TOLERANCE:
 		return
 	var from := Vector2(tower.tile)
-	var target := game.target_for(from, game.range_for(tower))
+	var target := game.target_for(from, game.range_for(tower), tower.targeting)
 	if target == null:
 		return
 	var stats := game.stats_for(tower)

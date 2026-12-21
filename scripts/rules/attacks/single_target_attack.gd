@@ -1,6 +1,6 @@
 class_name SingleTargetAttack
 extends RefCounted
-## Hits one creep at a time: whichever creep in range is closest to the exit.
+## Hits one creep at a time: whichever creep its tower's targeting mode picks.
 
 var cooldown_left: float = 0.0  # seconds until it can fire again
 
@@ -14,7 +14,7 @@ func update(tower, game: Game) -> void:
 	cooldown_left -= Game.STEP
 	if cooldown_left > Game.TIME_TOLERANCE:
 		return
-	var target := game.target_for(Vector2(tower.tile), game.range_for(tower))
+	var target := game.target_for(Vector2(tower.tile), game.range_for(tower), tower.targeting)
 	if target == null:
 		return
 	var stats := game.stats_for(tower)

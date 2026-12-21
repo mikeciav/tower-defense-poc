@@ -111,6 +111,11 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="TargetingGrid" type="GridContainer" parent="TowerMenu/Panel/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 3
+
 [node name="UpgradeButton" type="Button" parent="TowerMenu/Panel/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 96)

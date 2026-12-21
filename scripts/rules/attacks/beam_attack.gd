@@ -2,7 +2,8 @@ class_name BeamAttack
 extends RefCounted
 ## Locks onto one creep and hits it on a steady beat, harder the longer it stays locked: each
 ## full second on the same creep adds the base damage once more, up to the type's max_power.
-## It only picks a new creep once its creep dies or leaves range.
+## It picks a creep with its tower's targeting mode, and only picks again once that creep dies
+## or leaves range.
 
 var cooldown_left: float = 0.0  # seconds until the next hit
 var target: Creep
@@ -24,7 +25,7 @@ func update(tower, game: Game) -> void:
 	if target and (not game.creeps.has(target) or game.creep_position(target).distance_to(from) > tiles_range):
 		target = null  # its creep died or walked away: the ramp starts over
 	if target == null:
-		target = game.target_for(from, tiles_range)
+		target = game.target_for(from, tiles_range, tower.targeting)
 		seconds_locked = 0.0
 	else:
 		seconds_locked += Game.STEP
