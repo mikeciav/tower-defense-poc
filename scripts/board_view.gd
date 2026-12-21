@@ -22,10 +22,10 @@ const EFFECTS := {
 	"cannon": "_draw_blast",
 	"railgun": "_draw_rail",
 	"sniper": "_draw_tracer",
-	"laser": "_draw_beam",
+	"laser": "_draw_laser_hit",
 }
-# The laser's stays until its next hit, so a locked beam looks steady.
-const EFFECT_SECONDS := {"cannon": 0.35, "railgun": 0.3, "sniper": 0.25, "laser": 0.52}  # how long an effect stays; SHOT_SECONDS otherwise
+# The laser's beam itself is drawn every frame from laser_beams(); its effect is just a flash per hit.
+const EFFECT_SECONDS := {"cannon": 0.35, "railgun": 0.3, "sniper": 0.25, "laser": 0.15}  # how long an effect stays; SHOT_SECONDS otherwise
 const CREEPS := {  # one picture for each type in GameConfig.creep_types
 	"normal": preload("res://assets/creep_normal.svg"),
 	"tough": preload("res://assets/creep_tough.svg"),
@@ -99,6 +99,8 @@ func _draw() -> void:
 	for creep in _game.creeps:  # after all creeps, so none of them covers a bar
 		if creep.health_left() < 1.0:
 			_draw_health_bar(creep)
+	for beam in laser_beams():
+		_draw_beam(beam)
 	for shot in _shots:
 		call(EFFECTS.get(shot.type, EFFECTS.basic), shot, shot.seconds_left / shot.duration)
 
@@ -181,11 +183,29 @@ func _draw_tracer(shot: Dictionary, life: float) -> void:
 	draw_circle(_to_pixels(shot.to), 14.0 * life, Color(Color.WHITE, life))
 
 
-## The laser's beam: steady while locked, thicker as it ramps up.
-func _draw_beam(shot: Dictionary, _life: float) -> void:
-	var width: float = 2.0 + 2.5 * shot.power
-	draw_line(_to_pixels(shot.from), _to_pixels(shot.to), Color(LASER_COLOR, 0.45), width + 6.0, true)
-	draw_line(_to_pixels(shot.from), _to_pixels(shot.to), Color(Color.WHITE, 0.9), width * 0.4, true)
+## Every laser's beam right now: from the tower to wherever its creep is this frame, so the beam
+## follows a walking creep smoothly. Each is {from, to, power}, in tile units.
+func laser_beams() -> Array[Dictionary]:
+	var beams: Array[Dictionary] = []
+	if _game.phase != Game.Phase.WAVE:
+		return beams
+	for tower in _game.towers:
+		if tower.attack is BeamAttack and tower.attack.target and _game.creeps.has(tower.attack.target):
+			beams.append({from = Vector2(tower.tile), to = _game.creep_position(tower.attack.target),
+				power = tower.attack.power})
+	return beams
+
+
+## A laser beam: thicker as it ramps up.
+func _draw_beam(beam: Dictionary) -> void:
+	var width: float = 2.0 + 2.5 * beam.power
+	draw_line(_to_pixels(beam.from), _to_pixels(beam.to), Color(LASER_COLOR, 0.45), width + 6.0, true)
+	draw_line(_to_pixels(beam.from), _to_pixels(beam.to), Color(Color.WHITE, 0.9), width * 0.4, true)
+
+
+## Each laser hit: a quick flash on the creep.
+func _draw_laser_hit(shot: Dictionary, life: float) -> void:
+	draw_circle(_to_pixels(shot.to), 10.0 + 4.0 * shot.power * life, Color(LASER_COLOR, life * 0.6))
 
 
 func _on_tower_attacked(type: String, from: Vector2, to: Vector2, power: float) -> void:

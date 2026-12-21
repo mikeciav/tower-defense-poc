@@ -7,12 +7,14 @@ extends RefCounted
 var cooldown_left: float = 0.0  # seconds until the next hit
 var target: Creep
 var seconds_locked: float = 0.0
+var power: float = 0.0  # strength of the last hit, for drawing the beam
 
 
 func reset() -> void:
 	cooldown_left = 0.0
 	target = null
 	seconds_locked = 0.0
+	power = 0.0
 
 
 ## One fixed step of the game for this tower.
@@ -31,7 +33,8 @@ func update(tower, game: Game) -> void:
 		return
 	var stats := game.stats_for(tower)
 	var max_power: int = game.config.tower_types[tower.type].options.max_power
-	var power := mini(1 + floori(seconds_locked + Game.TIME_TOLERANCE), max_power)
+	var hit_power := mini(1 + floori(seconds_locked + Game.TIME_TOLERANCE), max_power)
+	power = hit_power
 	cooldown_left = stats.cooldown
-	game.tower_attacked.emit(tower.type, from, game.creep_position(target), float(power))
-	game.damage(target, stats.damage * power)
+	game.tower_attacked.emit(tower.type, from, game.creep_position(target), power)
+	game.damage(target, stats.damage * hit_power)

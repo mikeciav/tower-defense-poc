@@ -10,6 +10,8 @@ func run_tests() -> void:
 	_test_ramp_resets_on_a_new_target()
 	_test_ramp_resets_each_wave()
 	_test_beats_basic_towers_against_a_tough_creep()
+	_test_beam_follows_its_creep_every_frame()
+	_test_no_beam_without_a_target()
 
 
 ## Damage per tick: base x (1 + whole seconds locked), capped at 4x.
@@ -79,6 +81,42 @@ func _test_beats_basic_towers_against_a_tough_creep() -> void:
 	var laser := _damage_to_tough_creep(["laser"])
 	var basics := _damage_to_tough_creep(["basic", "basic"])
 	expect(laser > basics, "laser beats two basic towers on one long target: %d vs %d" % [laser, basics])
+
+
+## The screen draws the beam from the rules every frame, so it tracks a walking creep smoothly
+## instead of jumping to where the creep was at the last hit.
+func _test_beam_follows_its_creep_every_frame() -> void:
+	var game := started_game()
+	game.build_tower(BESIDE, "laser")
+	start(game)
+	var walker := creep_at(game, 3.0)
+	walker.speed = 1.0
+	game.advance(Game.STEP)
+	var view := BoardView.new()
+	view.setup(game)
+	for i in 5:  # five steps between hits: no new hit, but the creep keeps moving
+		game.advance(Game.STEP)
+		var beams: Array[Dictionary] = view.laser_beams()
+		expect_eq(beams.size(), 1, "one beam")
+		if beams.size() == 1:
+			expect_eq(beams[0].from, Vector2(BESIDE), "beam starts at the laser")
+			expect(beams[0].to.is_equal_approx(game.creep_position(walker)), "beam ends on the creep right now")
+			expect_eq(beams[0].power, 1.0, "power so far")
+	view.free()
+
+
+func _test_no_beam_without_a_target() -> void:
+	var game := started_game()
+	game.build_tower(BESIDE, "laser")
+	start(game)
+	var target := creep_at(game, 4.0)
+	game.advance(Game.STEP)
+	var view := BoardView.new()
+	view.setup(game)
+	expect_eq(view.laser_beams().size(), 1, "locked on")
+	game.damage(target, 100000)
+	expect(view.laser_beams().is_empty(), "no beam once its creep is gone")
+	view.free()
 
 
 func _damage_to_tough_creep(types: Array) -> int:
