@@ -22,6 +22,7 @@ func setup(new_game: Game) -> void:
 	%TowerMenu.tower_chosen.connect(game.build_tower)
 	%TowerMenu.upgrade_chosen.connect(game.upgrade_tower)
 	%TowerMenu.sell_chosen.connect(game.sell_tower)
+	%TowerMenu.targeting_chosen.connect(game.set_targeting)
 	%StartButton.pressed.connect(game.start_wave)
 	if OS.has_feature("mobile"):
 		_avoid_cutout()
@@ -56,7 +57,7 @@ func _open_tower_menu(tile: Vector2i) -> void:
 
 func _open_tower_options(tile: Vector2i) -> void:
 	%TowerMenu.open_tower(tile, _anchor(tile), game.tower_at(tile).level + 1, game.upgrade_cost(tile),
-		game.can_upgrade(tile), game.sell_value(tile))
+		game.can_upgrade(tile), game.sell_value(tile), game.tower_at(tile).targeting)
 
 
 func _anchor(tile: Vector2i) -> Vector2:

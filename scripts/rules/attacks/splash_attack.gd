@@ -1,6 +1,6 @@
 class_name SplashAttack
 extends RefCounted
-## Fires at the creep in range closest to the exit, and damages every creep within the tower
+## Fires at the creep its tower's targeting mode picks, and damages every creep within the tower
 ## type's splash_radius of it.
 
 var cooldown_left: float = 0.0  # seconds until it can fire again
@@ -15,7 +15,7 @@ func update(tower, game: Game) -> void:
 	cooldown_left -= Game.STEP
 	if cooldown_left > Game.TIME_TOLERANCE:
 		return
-	var target := game.target_for(Vector2(tower.tile), game.range_for(tower))
+	var target := game.target_for(Vector2(tower.tile), game.range_for(tower), tower.targeting)
 	if target == null:
 		return
 	var stats := game.stats_for(tower)

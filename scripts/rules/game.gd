@@ -10,6 +10,9 @@ signal finished(won: bool)
 signal tower_attacked(type: String, from: Vector2, to: Vector2, power: float)
 
 enum Phase { BUILDING, WAVE, WON, LOST }
+# Which creep in range a tower picks. FIRST and LAST are about the way left to the exit,
+# STRONG and WEAK about current health, CLOSE and FAR about distance from the tower.
+enum Targeting { FIRST, LAST, STRONG, WEAK, CLOSE, FAR }
 
 # Time moves in small fixed steps, so a slow phone gets the same result as a fast one.
 const STEP := 1.0 / 60.0
@@ -205,14 +208,48 @@ func _fire_towers() -> void:
 		tower.update(self)
 
 
-## The creep within range of a point that is closest to the exit, or null. For tower attacks.
-func target_for(from: Vector2, tiles_range: float) -> Creep:
+## Changes how the tower on this tile picks its target. Only between waves.
+func set_targeting(tile: Vector2i, mode: Targeting) -> bool:
+	var tower = tower_at(tile)
+	if phase != Phase.BUILDING or tower == null:
+		return false
+	tower.targeting = mode
+	changed.emit()
+	return true
+
+
+## The creep within range of a point that the targeting mode picks, or null. Ties go to the
+## creep closest to the exit. For tower attacks.
+func target_for(from: Vector2, tiles_range: float, mode: Targeting = Targeting.FIRST) -> Creep:
 	var best: Creep = null
+	var best_score := 0.0
 	for creep in creeps:
-		var in_range := creep_position(creep).distance_to(from) <= tiles_range
-		if in_range and (best == null or creep.distance > best.distance):
+		var spot := creep_position(creep)
+		if spot.distance_to(from) > tiles_range:
+			continue
+		var score := _target_score(creep, spot.distance_to(from), mode)
+		var better := best == null or score > best_score + TIME_TOLERANCE
+		var tied := best != null and absf(score - best_score) <= TIME_TOLERANCE
+		if better or (tied and creep.distance > best.distance):
 			best = creep
+			best_score = score
 	return best
+
+
+## Higher is better for the mode.
+func _target_score(creep: Creep, distance_from_tower: float, mode: Targeting) -> float:
+	match mode:
+		Targeting.LAST:
+			return -creep.distance
+		Targeting.STRONG:
+			return creep.hp
+		Targeting.WEAK:
+			return -creep.hp
+		Targeting.CLOSE:
+			return -distance_from_tower
+		Targeting.FAR:
+			return distance_from_tower
+	return creep.distance  # FIRST
 
 
 func creep_position(creep: Creep) -> Vector2:

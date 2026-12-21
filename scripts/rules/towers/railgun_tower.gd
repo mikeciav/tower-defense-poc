@@ -6,6 +6,7 @@ var type := "railgun"
 var tile: Vector2i
 var level: int = 1
 var spent: int  # coins paid for this tower so far, including upgrades
+var targeting := Game.Targeting.FIRST
 var attack := LineAttack.new()
 
 
