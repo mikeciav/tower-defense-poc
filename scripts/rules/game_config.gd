@@ -61,8 +61,8 @@ var tower_types: Dictionary[String, TowerType] = {
 		TowerLevel.new(35, 65, 2.7),
 		TowerLevel.new(50, 90, 2.4),
 	] as Array[TowerLevel]),
-	# Hits every 0.5 s and stays on one creep. Each full second on the same creep adds the base
-	# damage once more, up to max_power times the base.
+	# Hits every 0.5 s and stays on one creep. Each hit on the same creep adds the base damage once
+	# more (1x, 2x, 3x...), up to max_power times the base.
 	"laser": TowerType.new("Laser", 2.0, [
 		TowerLevel.new(25, 4, 0.5),
 		TowerLevel.new(35, 6, 0.5),

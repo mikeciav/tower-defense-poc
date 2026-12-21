@@ -11,10 +11,11 @@ func run_tests() -> void:
 	_test_ramp_resets_each_wave()
 	_test_beats_basic_towers_against_a_tough_creep()
 	_test_beam_follows_its_creep_every_frame()
+	_test_reaches_full_power_on_a_creep_walking_past()
 	_test_no_beam_without_a_target()
 
 
-## Damage per tick: base x (1 + whole seconds locked), capped at 4x.
+## Damage per hit: base x (1 + hits already landed on this creep), capped at 4x.
 func _test_ramps_up_while_locked() -> void:
 	var game := started_game()
 	game.build_tower(BESIDE, "laser")
@@ -23,7 +24,7 @@ func _test_ramps_up_while_locked() -> void:
 	var target := creep_at(game, 4.0)
 	game.advance(4.05)  # nine hits: one every 0.5 s from 0.0
 	var powers := events.map(func(event: Array) -> float: return event[3])
-	expect_eq(powers.slice(0, 9), [1.0, 1.0, 2.0, 2.0, 3.0, 3.0, 4.0, 4.0, 4.0], "ramp per tick")
+	expect_eq(powers.slice(0, 9), [1.0, 2.0, 3.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0], "ramp per hit")
 	var base: int = game.config.tower_types.laser.levels[0].damage
 	var expected: float = powers.reduce(func(total: float, power: float) -> float: return total + power, 0.0) * base
 	expect_eq(1000 - target.hp, int(expected), "damage follows the ramp")
@@ -117,6 +118,19 @@ func _test_no_beam_without_a_target() -> void:
 	game.damage(target, 100000)
 	expect(view.laser_beams().is_empty(), "no beam once its creep is gone")
 	view.free()
+
+
+## The reason for the faster ramp: a normal creep is only in range for about 1.7 seconds.
+func _test_reaches_full_power_on_a_creep_walking_past() -> void:
+	var game := started_game()
+	game.build_tower(Vector2i(6, 8), "laser")
+	var events := record_attacks(game)
+	game.config.waves = [{"normal": 1}, {"normal": 1}] as Array[Dictionary]
+	game.config.creep_types.normal.hp = 100000
+	game.start_wave()
+	game.advance(30.0)
+	var top: float = events.reduce(func(best: float, event: Array) -> float: return maxf(best, event[3]), 0.0)
+	expect_eq(top, 4.0, "a normal creep walking past is held long enough to reach 4x")
 
 
 func _damage_to_tough_creep(types: Array) -> int:
