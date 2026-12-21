@@ -1,7 +1,7 @@
 class_name SplashAttack
 extends RefCounted
-## Fires at the creep its tower's targeting mode picks, and damages every creep within the tower
-## type's splash_radius of it.
+## Lobs a bomb at the creep its tower's targeting mode picks, aimed where that creep will be when
+## the bomb lands. The bomb damages every creep within splash_radius of where it lands.
 
 var cooldown_left: float = 0.0  # seconds until it can fire again
 
@@ -20,8 +20,7 @@ func update(tower, game: Game) -> void:
 		return
 	var stats := game.stats_for(tower)
 	cooldown_left = stats.cooldown
-	var center := game.creep_position(target)
-	game.tower_attacked.emit(tower.type, Vector2(tower.tile), center, 1.0)
-	var radius: float = game.config.tower_types[tower.type].options.splash_radius
-	for creep in game.creeps_near(center, radius):
-		game.damage(creep, stats.damage)
+	var options: Dictionary = game.config.tower_types[tower.type].options
+	var landing := game.future_position(target, options.bomb_seconds)
+	game.tower_attacked.emit(tower.type, Vector2(tower.tile), landing, 1.0)
+	game.launch(Bomb.new(Vector2(tower.tile), landing, options.bomb_seconds, stats.damage, options.splash_radius))

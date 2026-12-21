@@ -8,6 +8,7 @@ signal finished(won: bool)
 # from: the tower. to: where the attack lands or ends. power: how strong this attack is compared
 # with the tower's normal one (1.0). All positions in tile units.
 signal tower_attacked(type: String, from: Vector2, to: Vector2, power: float)
+signal bomb_landed(at: Vector2)  # in tile units
 
 enum Phase { BUILDING, WAVE, WON, LOST }
 # Which creep in range a tower picks. FIRST and LAST are about the way left to the exit,
@@ -36,6 +37,7 @@ var tower_classes := {
 	"laser": LaserTower,
 }
 var creeps: Array[Creep] = []
+var bombs: Array[Bomb] = []  # in the air
 
 var _unspent_time: float = 0.0  # less than one step, carried to the next advance()
 var _creeps_to_enter: Array[String] = []  # their types, in order
@@ -139,6 +141,7 @@ func start_wave() -> bool:
 	_unspent_time = 0.0
 	_creeps_to_enter = _mix(config.waves[wave - 1])
 	_next_creep_in = 0.0
+	bombs.clear()
 	for tower in towers:
 		tower.reset()
 	changed.emit()
@@ -174,6 +177,7 @@ func _step() -> void:
 	_move_creeps()
 	if phase == Phase.LOST:
 		return
+	_land_bombs()
 	_fire_towers()
 	if _creeps_to_enter.is_empty() and creeps.is_empty():
 		_finish_round()
@@ -256,6 +260,27 @@ func creep_position(creep: Creep) -> Vector2:
 	return board.position_at(creep.distance)
 
 
+## Puts a bomb in the air. It lands and does its damage on a later step.
+func launch(bomb: Bomb) -> void:
+	bombs.append(bomb)
+
+
+## Where a creep will be after this many seconds if it keeps walking. For aiming bombs.
+func future_position(creep: Creep, seconds: float) -> Vector2:
+	return board.position_at(creep.distance + creep.speed * seconds)
+
+
+func _land_bombs() -> void:
+	for bomb in bombs.duplicate():
+		bomb.time_left -= STEP
+		if bomb.time_left > TIME_TOLERANCE:
+			continue
+		bombs.erase(bomb)
+		bomb_landed.emit(bomb.to)
+		for creep in creeps_near(bomb.to, bomb.radius):
+			damage(creep, bomb.damage)
+
+
 ## Every creep within radius tiles of a point. For tower attacks.
 func creeps_near(center: Vector2, radius: float) -> Array[Creep]:
 	return creeps.filter(func(creep: Creep) -> bool: return creep_position(creep).distance_to(center) <= radius)
@@ -277,6 +302,7 @@ func _lose_life() -> void:
 
 
 func _finish_round() -> void:
+	bombs.clear()  # anything still in the air would land in an empty field
 	if wave == config.waves.size():
 		_end_game(Phase.WON)
 		return

@@ -13,6 +13,9 @@ func run_tests() -> void:
 	await _test_long_frame_is_capped()
 	await _test_board_fits_on_screen()
 	_test_every_type_can_be_drawn()
+	_test_turrets_turn_to_their_last_target()
+	_test_laser_turret_tracks_its_creep()
+	_test_bombs_fly_from_cannon_to_landing()
 	_test_screen_inset()
 
 
@@ -114,6 +117,66 @@ func _test_every_type_can_be_drawn() -> void:
 	for type in GameConfig.new().tower_types:
 		expect(BoardView.TOWERS.has(type), "%s has a picture" % type)
 		expect(BoardView.EFFECTS.has(type), "%s has an attack effect" % type)
+		expect(BoardView.BASES.has(type) and BoardView.TURRETS.has(type), "%s has a base and a turret" % type)
+
+
+func _test_turrets_turn_to_their_last_target() -> void:
+	var game := _rules_game()
+	game.build_tower(Vector2i(6, 6), "railgun")
+	var view := BoardView.new()
+	view.setup(game)
+	var tower = game.tower_at(Vector2i(6, 6))
+	expect(is_equal_approx(view.turret_angle(tower), BoardView.UP), "turrets start pointing up")
+	game.tower_attacked.emit("railgun", Vector2(6, 6), Vector2(4, 6), 1.0)  # a target to the left
+	view._process(0.02)
+	var turning := view.turret_angle(tower)
+	expect(not is_equal_approx(turning, BoardView.UP) and not is_equal_approx(turning, PI), "turns gradually: %f" % turning)
+	for i in 60:
+		view._process(0.02)
+	expect(absf(angle_difference(view.turret_angle(tower), PI)) < 0.01, "ends up facing the target: %f" % view.turret_angle(tower))
+	view.free()
+
+
+func _test_laser_turret_tracks_its_creep() -> void:
+	var game := _rules_game()
+	game.config.creep_types.normal.speed = 1.0
+	game.build_tower(Vector2i(6, 6), "laser")
+	game.start_wave()
+	var view := BoardView.new()
+	view.setup(game)
+	var tower = game.tower_at(Vector2i(6, 6))
+	game.advance(5.0)  # the creep walks down past the laser
+	for i in 60:
+		view._process(0.02)
+	var beams := view.laser_beams()
+	expect(beams.size() == 1, "locked on")
+	if beams.size() == 1:
+		var aim: float = (beams[0].to - beams[0].from).angle()
+		expect(absf(angle_difference(view.turret_angle(tower), aim)) < 0.05, "turret points along the beam")
+	view.free()
+
+
+func _test_bombs_fly_from_cannon_to_landing() -> void:
+	var game := _rules_game()
+	var view := BoardView.new()
+	view.setup(game)
+	var bomb := Bomb.new(Vector2(6, 6), Vector2(4, 2), 0.5, 10, 2.0)
+	game.bombs.append(bomb)
+	expect(view.bomb_spot(bomb).is_equal_approx(Vector2(6, 6)), "starts at the cannon")
+	bomb.time_left = 0.25
+	var middle := view.bomb_spot(bomb)
+	expect(is_equal_approx(middle.x, 5.0) and middle.y < 4.0, "halfway across, lifted into an arc: %s" % middle)
+	bomb.time_left = 0.0
+	expect(view.bomb_spot(bomb).is_equal_approx(Vector2(4, 2)), "lands on its spot")
+	view.free()
+
+
+func _rules_game() -> Game:
+	var config := GameConfig.new()
+	config.starting_coins = 1000
+	config.waves = normal_waves([1, 1])
+	config.creep_types.normal.hp = 100000
+	return Game.new(config)
 
 
 func _test_screen_inset() -> void:
