@@ -16,6 +16,8 @@ const BASES := {
 	"railgun": preload("res://assets/towers/base_railgun.svg"),
 	"sniper": preload("res://assets/towers/base_sniper.svg"),
 	"laser": preload("res://assets/towers/base_laser.svg"),
+	"speed_aura": preload("res://assets/towers/base_speed_aura.svg"),
+	"damage_aura": preload("res://assets/towers/base_damage_aura.svg"),
 }
 const TURRETS := {
 	"basic": preload("res://assets/towers/turret_basic.svg"),
@@ -23,7 +25,10 @@ const TURRETS := {
 	"railgun": preload("res://assets/towers/turret_railgun.svg"),
 	"sniper": preload("res://assets/towers/turret_sniper.svg"),
 	"laser": preload("res://assets/towers/turret_laser.svg"),
+	"speed_aura": preload("res://assets/towers/turret_speed_aura.svg"),
+	"damage_aura": preload("res://assets/towers/turret_damage_aura.svg"),
 }
+const BADGE_COLORS := {"speed": Color("5ec8ff"), "damage": Color("ff6b6b")}
 const UP := -PI / 2.0  # the angle turrets start at, and the direction their pictures point
 const TURN_SPEED := 14.0  # radians per second
 const BOMB := preload("res://assets/towers/bomb.svg")
@@ -34,6 +39,8 @@ const TOWERS := {  # one picture for each type in GameConfig.tower_types
 	"railgun": preload("res://assets/railgun.svg"),
 	"sniper": preload("res://assets/sniper.svg"),
 	"laser": preload("res://assets/laser.svg"),
+	"speed_aura": preload("res://assets/speed_aura.svg"),
+	"damage_aura": preload("res://assets/damage_aura.svg"),
 }
 # The function that draws one attack, for each tower type. It gets the attack's dictionary from
 # _on_tower_attacked and how far through its life it is (1.0 = just fired, 0.0 = gone).
@@ -43,6 +50,8 @@ const EFFECTS := {
 	"railgun": "_draw_rail",
 	"sniper": "_draw_tracer",
 	"laser": "_draw_laser_hit",
+	"speed_aura": "_draw_bolt",  # auras never attack; listed so every type has an entry
+	"damage_aura": "_draw_bolt",
 }
 # The laser's beam itself is drawn every frame from laser_beams(); its effect is just a flash per hit.
 const EFFECT_SECONDS := {"cannon": 0.12, "blast": 0.35, "railgun": 0.3, "sniper": 0.25, "laser": 0.15}  # how long an effect stays; SHOT_SECONDS otherwise
@@ -101,6 +110,17 @@ func _gui_input(event: InputEvent) -> void:
 			tile_tapped.emit(tile)
 
 
+## Which buffs the auras around a tower give it: "speed", "damage", both or neither.
+func badges_for(tower) -> Array[String]:
+	var badges: Array[String] = []
+	if _game.is_aura(tower):
+		return badges
+	for kind in ["speed", "damage"]:
+		if _game.aura_bonus(tower, kind) > 0.0:
+			badges.append(kind)
+	return badges
+
+
 ## Where a tower's turret points right now. Turrets start pointing UP.
 func turret_angle(tower) -> float:
 	return _facing.get(tower, UP)
@@ -134,6 +154,7 @@ func _draw() -> void:
 		_draw_sprite(BASES.get(tower.type, BASES.basic), tower.tile)  # basic if a type has none
 		_draw_turret(tower)
 		_draw_level(tower)
+		_draw_badges(tower)
 	for creep in _game.creeps:
 		_draw_sprite(CREEPS[creep.type], _game.board.position_at(creep.distance))
 	for creep in _game.creeps:  # after all creeps, so none of them covers a bar
@@ -203,6 +224,16 @@ func _to_pixels(at: Vector2) -> Vector2:
 ## The basic tower's attack: a thin line that fades out.
 func _draw_bolt(shot: Dictionary, life: float) -> void:
 	draw_line(_to_pixels(shot.from), _to_pixels(shot.to), Color(SHOT_COLOR, life), 6.0, true)
+
+
+## Small dots in the tower's top corners: blue for a speed buff, red for a damage buff.
+func _draw_badges(tower) -> void:
+	var corner := _to_pixels(tower.tile) - Vector2.ONE * TILE_SIZE * 0.32
+	for badge in badges_for(tower):
+		var color: Color = BADGE_COLORS[badge]
+		draw_circle(corner, 7.0, Color.BLACK)
+		draw_circle(corner, 5.0, color)
+		corner.x += TILE_SIZE * 0.64
 
 
 func _draw_turret(tower) -> void:

@@ -57,7 +57,8 @@ func _open_tower_menu(tile: Vector2i) -> void:
 
 func _open_tower_options(tile: Vector2i) -> void:
 	%TowerMenu.open_tower(tile, _anchor(tile), game.tower_at(tile).level + 1, game.upgrade_cost(tile),
-		game.can_upgrade(tile), game.sell_value(tile), game.tower_at(tile).targeting)
+		game.can_upgrade(tile), game.sell_value(tile), game.tower_at(tile).targeting,
+		game.aura_range(game.tower_at(tile)) * BoardView.TILE_SIZE)
 
 
 func _anchor(tile: Vector2i) -> Vector2:
