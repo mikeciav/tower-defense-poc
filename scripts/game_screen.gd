@@ -58,7 +58,14 @@ func _open_tower_menu(tile: Vector2i) -> void:
 func _open_tower_options(tile: Vector2i) -> void:
 	%TowerMenu.open_tower(tile, _anchor(tile), game.tower_at(tile).level + 1, game.upgrade_cost(tile),
 		game.can_upgrade(tile), game.sell_value(tile), game.tower_at(tile).targeting,
-		game.aura_range(game.tower_at(tile)) * BoardView.TILE_SIZE)
+		_aura_reach(game.tower_at(tile)))
+
+
+## Half the width of the square an aura covers, in pixels, or 0 for other towers.
+func _aura_reach(tower) -> float:
+	if not game.is_aura(tower):
+		return 0.0
+	return (game.aura_range(tower) + 0.5) * BoardView.TILE_SIZE
 
 
 func _anchor(tile: Vector2i) -> Vector2:

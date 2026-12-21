@@ -20,7 +20,7 @@ const TARGETING_NAMES := {  # button text for each Game.Targeting mode
 }
 const HIGHLIGHT := Color("ffd166")
 
-var ring_radius := 0.0  # pixels; an aura's reach, drawn around the tile while the menu is open
+var ring_radius := 0.0  # pixels: half the width of the square an aura covers, drawn while open
 var _tile: Vector2i
 var _anchor: Vector2
 
@@ -132,8 +132,9 @@ func _draw() -> void:
 	var tile_size := Vector2.ONE * BoardView.TILE_SIZE
 	draw_rect(Rect2(_anchor - tile_size / 2.0, tile_size), Color.WHITE, false, 4.0)
 	if ring_radius > 0.0:
-		draw_circle(_anchor, ring_radius, Color(1, 1, 1, 0.12))
-		draw_arc(_anchor, ring_radius, 0.0, TAU, 64, Color(1, 1, 1, 0.8), 3.0, true)
+		var area := Rect2(_anchor - Vector2.ONE * ring_radius, Vector2.ONE * ring_radius * 2.0)
+		draw_rect(area, Color(1, 1, 1, 0.12))
+		draw_rect(area, Color(1, 1, 1, 0.8), false, 3.0)
 
 
 ## Above the tile, or below it when there's no room above.

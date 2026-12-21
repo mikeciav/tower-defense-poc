@@ -175,13 +175,13 @@ func _test_bombs_fly_from_cannon_to_landing() -> void:
 func _test_buffed_towers_show_badges() -> void:
 	var game := _rules_game()
 	game.build_tower(Vector2i(6, 6), "basic")
-	game.build_tower(Vector2i(8, 8), "basic")  # 2.8 squares away from both auras
+	game.build_tower(Vector2i(9, 9), "basic")  # 3 squares down from the damage aura
 	game.build_tower(Vector2i(7, 6), "speed_aura")
 	game.build_tower(Vector2i(6, 7), "damage_aura")
 	var view := BoardView.new()
 	view.setup(game)
 	expect_eq(view.badges_for(game.tower_at(Vector2i(6, 6))), ["speed", "damage"], "both buffs shown")
-	expect_eq(view.badges_for(game.tower_at(Vector2i(8, 8))), [], "out of range: no badge")
+	expect_eq(view.badges_for(game.tower_at(Vector2i(9, 9))), [], "out of range: no badge")
 	expect_eq(view.badges_for(game.tower_at(Vector2i(7, 6))), [], "auras themselves get no badge")
 	view.free()
 

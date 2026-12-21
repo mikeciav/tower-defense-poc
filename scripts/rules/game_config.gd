@@ -68,9 +68,10 @@ var tower_types: Dictionary[String, TowerType] = {
 		TowerLevel.new(35, 6, 0.5),
 		TowerLevel.new(50, 8, 0.5),
 	] as Array[TowerLevel], {max_power = 4}),
-	# Auras never attack (damage and cooldown are unused). Each buffs every other non-aura tower
-	# within aura_ranges[level - 1] tiles by aura_bonuses[level - 1]: more attacks per second for
-	# "speed", more damage for "damage". Auras of the same kind add up.
+	# Auras never attack (damage and cooldown are unused). Each buffs every other non-aura tower up
+	# to aura_ranges[level - 1] tiles away in any direction, diagonals included (a square), by
+	# aura_bonuses[level - 1]: more attacks per second for "speed", more damage for "damage".
+	# Auras of the same kind add up.
 	"speed_aura": TowerType.new("Speed Aura", 0.0, [
 		TowerLevel.new(25, 0, 0.0),
 		TowerLevel.new(35, 0, 0.0),

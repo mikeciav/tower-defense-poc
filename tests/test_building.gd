@@ -269,7 +269,7 @@ func _test_aura_menu_shows_range_not_targeting() -> void:
 	await _tap_tile(TILE)
 	expect(_menu.visible and _upgrade.visible and _sell.visible, "aura can be upgraded and sold")
 	expect(not _menu.targeting_button(Game.Targeting.FIRST).is_visible_in_tree(), "no targeting for an aura")
-	expect_eq(_menu.ring_radius, 2.0 * BoardView.TILE_SIZE, "range ring for a level-1 aura")
+	expect_eq(_menu.ring_radius, 2.5 * BoardView.TILE_SIZE, "range square reaches the outer edge of the 5 x 5 area")
 	_menu.close()
 	_game.build_tower(Vector2i(2, 3))
 	await _tap_tile(Vector2i(2, 3))

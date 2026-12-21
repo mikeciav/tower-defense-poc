@@ -10,6 +10,7 @@ func run_tests() -> void:
 	_test_damage_aura_buffs_towers_in_range()
 	_test_speed_aura_buffs_towers_in_range()
 	_test_upgrades_widen_and_strengthen()
+	_test_reach_is_a_square()
 	_test_auras_stack()
 	_test_selling_an_aura_removes_its_buff()
 	_test_bombs_and_lasers_are_buffed()
@@ -32,9 +33,9 @@ func _test_damage_aura_buffs_towers_in_range() -> void:
 	game.build_tower(TOWER, "basic")
 	game.build_tower(Vector2i(8, 6), "damage_aura")  # 2 squares away: in range
 	expect_eq(game.stats_for(game.tower_at(TOWER)).damage, 12, "10 + 20%")
-	game.build_tower(Vector2i(6, 8), "basic")
-	game.build_tower(Vector2i(9, 8), "damage_aura")  # 3 squares from it: out of level-1 range
-	expect_eq(game.stats_for(game.tower_at(Vector2i(6, 8))).damage, 10, "out of range: no bonus")
+	game.build_tower(Vector2i(6, 10), "basic")
+	game.build_tower(Vector2i(9, 10), "damage_aura")  # 3 squares across: out of level-1 range
+	expect_eq(game.stats_for(game.tower_at(Vector2i(6, 10))).damage, 10, "out of range: no bonus")
 	start(game)
 	var target := creep_at(game, 6.0)
 	game.advance(Game.STEP)
@@ -65,6 +66,20 @@ func _test_upgrades_widen_and_strengthen() -> void:
 	game.upgrade_tower(Vector2i(10, 6))
 	expect_eq(game.stats_for(tower).damage, 15, "level 3 reaches 4 squares, +50%")
 	expect_eq(game.aura_range(game.tower_at(Vector2i(10, 6))), 4.0, "level 3 range")
+
+
+## Level 1 covers a 5 x 5 square: anything up to 2 tiles away across, down or diagonally.
+func _test_reach_is_a_square() -> void:
+	var game := started_game()
+	game.build_tower(Vector2i(5, 9), "damage_aura")
+	for offset in [Vector2i(2, 2), Vector2i(-2, 2), Vector2i(2, -2), Vector2i(-2, -1), Vector2i(1, 2)]:
+		var tile: Vector2i = Vector2i(5, 9) + offset
+		game.build_tower(tile, "basic")
+		expect_eq(game.stats_for(game.tower_at(tile)).damage, 12, "%s from the aura is inside the square" % offset)
+	for offset in [Vector2i(3, 0), Vector2i(3, 3), Vector2i(0, -3)]:
+		var tile: Vector2i = Vector2i(5, 9) + offset
+		game.build_tower(tile, "basic")
+		expect_eq(game.stats_for(game.tower_at(tile)).damage, 10, "%s from the aura is outside the square" % offset)
 
 
 func _test_auras_stack() -> void:

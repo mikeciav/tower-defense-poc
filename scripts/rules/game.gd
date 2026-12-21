@@ -92,7 +92,8 @@ func is_aura(tower) -> bool:
 	return config.tower_types[tower.type].options.has("aura")
 
 
-## How far an aura tower reaches at its level, or 0 for other towers.
+## How many tiles an aura tower reaches in every direction, diagonals included, or 0 for other
+## towers. A range of 2 covers a 5 x 5 square.
 func aura_range(tower) -> float:
 	if not is_aura(tower):
 		return 0.0
@@ -104,7 +105,9 @@ func aura_bonus(tower, kind: String) -> float:
 	var total := 0.0
 	for aura in towers:
 		var options: Dictionary = config.tower_types[aura.type].options
-		if options.get("aura") == kind and Vector2(aura.tile).distance_to(tower.tile) <= aura_range(aura) + TIME_TOLERANCE:
+		var offset: Vector2i = (aura.tile - tower.tile).abs()
+		# A square reach: up to aura_range tiles across, down or diagonally.
+		if options.get("aura") == kind and maxi(offset.x, offset.y) <= aura_range(aura):
 			total += options.aura_bonuses[aura.level - 1]
 	return total
 
