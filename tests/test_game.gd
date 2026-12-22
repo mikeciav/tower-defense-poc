@@ -26,7 +26,7 @@ func _test_defaults() -> void:
 	expect_eq(game.wave, 1, "default wave")
 	expect_eq(game.phase, Game.Phase.BUILDING, "default phase")
 	expect_eq(game.config.tower_types["basic"].levels[0].damage, 10, "default tower damage")
-	expect_eq(game.config.waves.size(), 10, "ten waves")
+	expect_eq(game.config.waves.size(), 15, "fifteen waves")
 	expect_eq(Vector2i(game.config.columns, game.config.rows), Vector2i(11, 17), "board size")
 
 

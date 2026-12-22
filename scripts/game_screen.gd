@@ -8,12 +8,18 @@ signal finished(won: bool)
 # background would skip the wave ahead by however long the app was away.
 const MAX_FRAME_SECONDS := 0.25
 const MARGIN := 8.0
+const SPEEDS: Array[int] = [1, 2, 3, 4]  # fast forward choices, cycled by the speed button
 
 var game: Game
 
 
-func setup(new_game: Game) -> void:
+var test_mode := false
+var speed: int = 1  # how many seconds of game time pass per second
+
+
+func setup(new_game: Game, is_test: bool = false) -> void:
 	game = new_game
+	test_mode = is_test
 	game.changed.connect(_refresh)
 	game.finished.connect(finished.emit)
 	%BoardView.setup(game)
@@ -24,13 +30,16 @@ func setup(new_game: Game) -> void:
 	%TowerMenu.sell_chosen.connect(game.sell_tower)
 	%TowerMenu.targeting_chosen.connect(game.set_targeting)
 	%StartButton.pressed.connect(game.start_wave)
+	%SpeedButton.pressed.connect(_next_speed)
 	if OS.has_feature("mobile"):
 		_avoid_cutout()
 	_refresh()
 
 
 func _process(delta: float) -> void:
-	game.advance(minf(delta, MAX_FRAME_SECONDS))
+	# Cap first, then speed up, so a slow frame can't become a huge jump at 4x. The game runs in
+	# fixed steps, so fast forward plays out exactly as it would at 1x.
+	game.advance(minf(delta, MAX_FRAME_SECONDS) * speed)
 
 
 ## Height of the camera cutout in viewport units, wherever it is. The same space is left at
@@ -40,6 +49,11 @@ static func screen_inset(safe_area: Rect2i, window_size: Vector2i, viewport_heig
 		return 0.0
 	var inset := maxi(safe_area.position.y, window_size.y - safe_area.end.y)
 	return maxf(0.0, inset * viewport_height / window_size.y)
+
+
+func _next_speed() -> void:
+	speed = SPEEDS[(SPEEDS.find(speed) + 1) % SPEEDS.size()]
+	%SpeedButton.text = "%dx" % speed
 
 
 func close_menu() -> void:
@@ -81,7 +95,7 @@ func _avoid_cutout() -> void:
 
 
 func _refresh() -> void:
-	%WaveLabel.text = "Wave %d/%d" % [game.wave, game.config.waves.size()]
+	%WaveLabel.text = "Wave %d/%d%s" % [game.wave, game.config.waves.size(), " (Test)" if test_mode else ""]
 	%LivesLabel.text = "Lives %d" % game.lives
 	%CoinsLabel.text = "Coins %d" % game.coins
 	%StartButton.text = "Start wave %d" % game.wave

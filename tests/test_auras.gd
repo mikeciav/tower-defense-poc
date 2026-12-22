@@ -82,16 +82,19 @@ func _test_reach_is_a_square() -> void:
 		expect_eq(game.stats_for(game.tower_at(tile)).damage, 10, "%s from the aura is outside the square" % offset)
 
 
+## Auras of the same kind don't add up: only the strongest one reaching a tower counts.
 func _test_auras_stack() -> void:
 	var game := started_game()
 	game.build_tower(TOWER, "basic")
 	game.build_tower(Vector2i(7, 6), "damage_aura")
 	game.build_tower(Vector2i(6, 7), "damage_aura")
-	expect_eq(game.stats_for(game.tower_at(TOWER)).damage, 14, "two +20% auras give +40%")
+	expect_eq(game.stats_for(game.tower_at(TOWER)).damage, 12, "two +20% damage auras still give +20%")
+	game.upgrade_tower(Vector2i(6, 7))
+	expect_eq(game.stats_for(game.tower_at(TOWER)).damage, roundi(10 * 1.35), "the stronger aura counts")
 	game.build_tower(Vector2i(7, 7), "speed_aura")
 	game.build_tower(Vector2i(7, 5), "speed_aura")
-	expect(is_equal_approx(game.stats_for(game.tower_at(TOWER)).cooldown, 1.0 / 1.4), "speed stacks too")
-	expect_eq(game.stats_for(game.tower_at(TOWER)).damage, 14, "speed auras don't add damage")
+	expect(is_equal_approx(game.stats_for(game.tower_at(TOWER)).cooldown, 1.0 / 1.2), "speed auras don't add up either")
+	expect_eq(game.stats_for(game.tower_at(TOWER)).damage, roundi(10 * 1.35), "a speed aura doesn't add damage")
 
 
 func _test_selling_an_aura_removes_its_buff() -> void:

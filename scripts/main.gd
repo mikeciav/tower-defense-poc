@@ -2,6 +2,7 @@ extends Control
 ## Switches between the home screen and a running game.
 
 const GAME_SCREEN := preload("res://scenes/game_screen.tscn")
+const TEST_MODE_COINS := 10000
 
 var config := GameConfig.new()
 var game_screen: GameScreen  # null while on the home screen
@@ -11,6 +12,7 @@ var game_screen: GameScreen  # null while on the home screen
 
 func _ready() -> void:
 	home.play_pressed.connect(_start_game)
+	home.setup_pressed.connect(_start_game)
 
 
 ## Android's Back button or gesture. It's easy to trigger by accident near the edge of the
@@ -24,11 +26,16 @@ func _notification(what: int) -> void:
 		get_tree().quit()
 
 
-func _start_game() -> void:
+func _start_game(setup: Dictionary = {}) -> void:
 	home.hide()
 	game_screen = GAME_SCREEN.instantiate()
 	add_child(game_screen)
-	game_screen.setup(Game.new(config))
+	var game := Game.new(config)
+	if not setup.is_empty():
+		game.apply_setup(setup)
+	elif home.test_mode():  # only this game's coins change, never the settings
+		game.coins = TEST_MODE_COINS
+	game_screen.setup(game, home.test_mode() and setup.is_empty())
 	game_screen.finished.connect(_on_game_finished)
 
 

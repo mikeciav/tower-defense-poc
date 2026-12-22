@@ -24,6 +24,11 @@ var waves: Array[Dictionary] = [
 	{"normal": 8, "fast": 15},
 	{"normal": 6, "tough": 12},
 	{"normal": 10, "fast": 10, "tough": 15},
+	{"normal": 12, "fast": 8, "tough": 8},
+	{"normal": 10, "fast": 15, "tough": 6},
+	{"normal": 8, "fast": 6, "tough": 16},
+	{"normal": 14, "fast": 14, "tough": 12},
+	{"normal": 16, "fast": 16, "tough": 20},
 ]
 # Later waves get tougher, so that a long maze beats a few rows of towers. Each wave after
 # growth_starts_after adds this share of a creep's base health: 0.4 means +40%, +80%, ...
@@ -75,10 +80,17 @@ var tower_types: Dictionary[String, TowerType] = {
 		TowerLevel.new(35, 6, 1.4),
 		TowerLevel.new(50, 8, 1.2),
 	] as Array[TowerLevel], {splash_radius = 2.0, bomb_seconds = 0.25, slows = [0.3, 0.4, 0.5], slow_seconds = 5.0}),
+	# Hits one creep for very little, but steals coins_per_hit coins with every hit. Upgrades only
+	# make it attack faster.
+	"bank_robber": TowerType.new("Bank Robber", 2.0, [
+		TowerLevel.new(30, 3, 1.3),
+		TowerLevel.new(40, 3, 0.95),
+		TowerLevel.new(50, 3, 0.7),
+	] as Array[TowerLevel], {coins_per_hit = 1}),
 	# Auras never attack (damage and cooldown are unused). Each buffs every other non-aura tower up
 	# to aura_ranges[level - 1] tiles away in any direction, diagonals included (a square), by
 	# aura_bonuses[level - 1]: more attacks per second for "speed", more damage for "damage".
-	# Auras of the same kind add up.
+	# Auras of the same kind don't add up: only the strongest one reaching a tower counts.
 	"speed_aura": TowerType.new("Speed Aura", 0.0, [
 		TowerLevel.new(25, 0, 0.0),
 		TowerLevel.new(35, 0, 0.0),

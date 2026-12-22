@@ -38,6 +38,7 @@ var tower_classes := {
 	"speed_aura": SpeedAuraTower,
 	"damage_aura": DamageAuraTower,
 	"freeze": FreezeTower,
+	"bank_robber": BankRobberTower,
 }
 var creeps: Array[Creep] = []
 var bombs: Array[Bomb] = []  # in the air
@@ -101,16 +102,17 @@ func aura_range(tower) -> float:
 	return config.tower_types[tower.type].options.aura_ranges[tower.level - 1]
 
 
-## The total bonus from every aura of this kind ("speed" or "damage") that reaches the tower.
+## The bonus from the strongest aura of this kind ("speed" or "damage") that reaches the tower.
+## Auras of the same kind don't add up, so piling copies around one tower doesn't pay.
 func aura_bonus(tower, kind: String) -> float:
-	var total := 0.0
+	var best := 0.0
 	for aura in towers:
 		var options: Dictionary = config.tower_types[aura.type].options
 		var offset: Vector2i = (aura.tile - tower.tile).abs()
 		# A square reach: up to aura_range tiles across, down or diagonally.
 		if options.get("aura") == kind and maxi(offset.x, offset.y) <= aura_range(aura):
-			total += options.aura_bonuses[aura.level - 1]
-	return total
+			best = maxf(best, options.aura_bonuses[aura.level - 1])
+	return best
 
 
 func range_for(tower) -> float:
@@ -118,6 +120,22 @@ func range_for(tower) -> float:
 
 
 ## The tower on this tile, or null.
+## Puts the game in a saved state from Setups, between waves. Its towers count as bought at
+## their levels, so they sell like any other tower.
+func apply_setup(setup: Dictionary) -> void:
+	wave = setup.wave
+	lives = setup.lives
+	for entry in setup.towers:
+		var type: String = entry[1]
+		coins = config.tower_types[type].levels[0].cost
+		build_tower(entry[0], type)
+		for i in entry[2] - 1:
+			coins = upgrade_cost(entry[0])
+			upgrade_tower(entry[0])
+	coins = setup.coins
+	changed.emit()
+
+
 func tower_at(tile: Vector2i):
 	for tower in towers:
 		if tower.tile == tile:
@@ -315,6 +333,12 @@ func _land_bombs() -> void:
 			if bomb.slow > 0.0:
 				creep.apply_slow(bomb.slow, bomb.slow_seconds)
 			damage(creep, bomb.damage)
+
+
+## Coins earned during a wave, such as a Bank Robber's hits.
+func add_coins(amount: int) -> void:
+	coins += amount
+	changed.emit()
 
 
 ## Every creep within radius tiles of a point. For tower attacks.
