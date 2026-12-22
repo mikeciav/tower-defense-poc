@@ -14,6 +14,7 @@ func run_tests() -> void:
 	await _test_board_fits_on_screen()
 	await _test_test_mode_starts_rich()
 	await _test_wave_4_setup_button()
+	await _test_fast_forward()
 	_test_every_type_can_be_drawn()
 	_test_turrets_turn_to_their_last_target()
 	_test_laser_turret_tracks_its_creep()
@@ -136,6 +137,34 @@ func _test_wave_4_setup_button() -> void:
 	expect(_text("%WaveLabel").begins_with("Wave 4/"), "at wave 4: %s" % _text("%WaveLabel"))
 	expect_eq(_text("%CoinsLabel"), "Coins 30", "with 30 coins")
 	expect_eq(_text("%StartButton"), "Start wave 4", "ready to start wave 4")
+
+
+func _test_fast_forward() -> void:
+	await _open([1, 1, 1])
+	await _play()
+	var speed: Button = _main.game_screen.get_node("%SpeedButton")
+	expect_eq(speed.text, "1x", "starts at normal speed")
+	var labels: Array[String] = []
+	for i in 4:
+		speed.pressed.emit()
+		labels.append(speed.text)
+	expect_eq(labels, ["2x", "3x", "4x", "1x"] as Array[String], "cycles through the speeds")
+	speed.pressed.emit()
+	speed.pressed.emit()  # 3x
+	var game: Game = _main.game_screen.game
+	game.start_wave()
+	expect(speed.is_visible_in_tree(), "still there during a wave")
+	_main.game_screen._process(0.1)
+	expect(absf(game.creeps[0].distance - 2.0 * 0.3) < 0.05, "0.1 s of frame time plays 0.3 s of game: %f" % game.creeps[0].distance)
+	speed.pressed.emit()  # 4x
+	var before: float = game.creeps[0].distance
+	_main.game_screen._process(60.0)
+	expect(absf(game.creeps[0].distance - before - 2.0 * GameScreen.MAX_FRAME_SECONDS * 4.0) < 0.05,
+		"a long frame is still capped, then sped up")
+	_play_wave()
+	await process_frame
+	await _play()
+	expect_eq(_main.game_screen.get_node("%SpeedButton").text, "1x", "a new game starts at 1x")
 
 
 func _test_board_fits_on_screen() -> void:

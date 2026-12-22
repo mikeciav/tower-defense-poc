@@ -78,15 +78,40 @@ unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("2_board")
 
-[node name="StartArea" type="CenterContainer" parent="Margins/Layout"]
+[node name="StartArea" type="HBoxContainer" parent="Margins/Layout"]
 custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
+alignment = 1
+
+[node name="LeftPad" type="Control" parent="Margins/Layout/StartArea"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LeftSpace" type="Control" parent="Margins/Layout/StartArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
 
 [node name="StartButton" type="Button" parent="Margins/Layout/StartArea"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(400, 96)
 layout_mode = 2
+size_flags_vertical = 4
 theme_override_font_sizes/font_size = 40
+
+[node name="RightSpace" type="Control" parent="Margins/Layout/StartArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="SpeedButton" type="Button" parent="Margins/Layout/StartArea"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 96)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 36
+text = "1x"
 
 [node name="TowerMenu" type="Control" parent="."]
 unique_name_in_owner = true
