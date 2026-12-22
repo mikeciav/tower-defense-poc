@@ -83,9 +83,9 @@ var tower_types: Dictionary[String, TowerType] = {
 	# Hits one creep for very little, but steals coins_per_hit coins with every hit. Upgrades only
 	# make it attack faster.
 	"bank_robber": TowerType.new("Bank Robber", 2.0, [
-		TowerLevel.new(30, 3, 1.5),
-		TowerLevel.new(40, 3, 1.1),
-		TowerLevel.new(50, 3, 0.8),
+		TowerLevel.new(30, 3, 1.3),
+		TowerLevel.new(40, 3, 0.95),
+		TowerLevel.new(50, 3, 0.7),
 	] as Array[TowerLevel], {coins_per_hit = 1}),
 	# Auras never attack (damage and cooldown are unused). Each buffs every other non-aura tower up
 	# to aura_ranges[level - 1] tiles away in any direction, diagonals included (a square), by
