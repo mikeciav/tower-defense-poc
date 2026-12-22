@@ -13,6 +13,7 @@ func run_tests() -> void:
 	await _test_long_frame_is_capped()
 	await _test_board_fits_on_screen()
 	await _test_test_mode_starts_rich()
+	await _test_wave_4_setup_button()
 	_test_every_type_can_be_drawn()
 	_test_turrets_turn_to_their_last_target()
 	_test_laser_turret_tracks_its_creep()
@@ -121,6 +122,20 @@ func _test_test_mode_starts_rich() -> void:
 	expect_eq(_main.game_screen.game.coins, GameConfig.new().starting_coins, "normal coins with it off")
 	expect(not _text("%WaveLabel").contains("Test"), "no test label in a normal game")
 	expect_eq(_main.config.starting_coins, GameConfig.new().starting_coins, "test mode never changes the real settings")
+
+
+func _test_wave_4_setup_button() -> void:
+	await _open()
+	var button: Button = _main.home.get_node("%Wave4Setup")
+	expect(button.is_visible_in_tree(), "on the home screen")
+	button.pressed.emit()
+	await process_frame
+	await process_frame
+	expect(_main.game_screen != null, "starts a game")
+	expect_eq(_main.game_screen.game.towers.size(), 13, "with the saved towers")
+	expect(_text("%WaveLabel").begins_with("Wave 4/"), "at wave 4: %s" % _text("%WaveLabel"))
+	expect_eq(_text("%CoinsLabel"), "Coins 30", "with 30 coins")
+	expect_eq(_text("%StartButton"), "Start wave 4", "ready to start wave 4")
 
 
 func _test_board_fits_on_screen() -> void:

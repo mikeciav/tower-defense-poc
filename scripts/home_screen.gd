@@ -2,10 +2,12 @@ class_name HomeScreen
 extends Control
 
 signal play_pressed
+signal setup_pressed(setup: Dictionary)  # start from a saved state in Setups
 
 
 func _ready() -> void:
 	%PlayButton.pressed.connect(play_pressed.emit)
+	%Wave4Setup.pressed.connect(func() -> void: setup_pressed.emit(Setups.wave_4()))
 	var lit := StyleBoxFlat.new()  # how the test mode button looks when it's on
 	lit.bg_color = Color("ffd166")
 	lit.set_corner_radius_all(8)

@@ -120,6 +120,22 @@ func range_for(tower) -> float:
 
 
 ## The tower on this tile, or null.
+## Puts the game in a saved state from Setups, between waves. Its towers count as bought at
+## their levels, so they sell like any other tower.
+func apply_setup(setup: Dictionary) -> void:
+	wave = setup.wave
+	lives = setup.lives
+	for entry in setup.towers:
+		var type: String = entry[1]
+		coins = config.tower_types[type].levels[0].cost
+		build_tower(entry[0], type)
+		for i in entry[2] - 1:
+			coins = upgrade_cost(entry[0])
+			upgrade_tower(entry[0])
+	coins = setup.coins
+	changed.emit()
+
+
 func tower_at(tile: Vector2i):
 	for tower in towers:
 		if tower.tile == tile:
