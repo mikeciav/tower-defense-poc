@@ -6,6 +6,17 @@ signal play_pressed
 
 func _ready() -> void:
 	%PlayButton.pressed.connect(play_pressed.emit)
+	var lit := StyleBoxFlat.new()  # how the test mode button looks when it's on
+	lit.bg_color = Color("ffd166")
+	lit.set_corner_radius_all(8)
+	for state in ["pressed", "hover_pressed"]:
+		%TestMode.add_theme_stylebox_override(state, lit)
+		%TestMode.add_theme_color_override("font_%s_color" % state, Color.BLACK)
+	%TestMode.toggled.connect(_on_test_mode_toggled)
+
+
+func _on_test_mode_toggled(on: bool) -> void:
+	%TestMode.text = "Test mode: 10,000 coins" if on else "Test mode: off"
 
 
 ## True if the player wants a test game: lots of coins, for trying towers out.

@@ -103,7 +103,11 @@ func _test_long_frame_is_capped() -> void:
 
 func _test_test_mode_starts_rich() -> void:
 	await _open()
-	var toggle: CheckButton = _main.home.get_node("%TestMode")
+	var toggle: Button = _main.home.get_node("%TestMode")
+	var play: Button = _main.home.get_node("%PlayButton")
+	expect(toggle.toggle_mode, "an on/off button")
+	expect(toggle.size.y < play.size.y and toggle.size.x <= play.size.x, "smaller than Play: %s vs %s" % [toggle.size, play.size])
+	expect(toggle.get_global_rect().position.y > play.get_global_rect().end.y, "under Play")
 	expect(not toggle.button_pressed, "off by default")
 	toggle.button_pressed = true
 	await _play()
