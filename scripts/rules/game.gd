@@ -38,6 +38,7 @@ var tower_classes := {
 	"speed_aura": SpeedAuraTower,
 	"damage_aura": DamageAuraTower,
 	"freeze": FreezeTower,
+	"bank_robber": BankRobberTower,
 }
 var creeps: Array[Creep] = []
 var bombs: Array[Bomb] = []  # in the air
@@ -316,6 +317,12 @@ func _land_bombs() -> void:
 			if bomb.slow > 0.0:
 				creep.apply_slow(bomb.slow, bomb.slow_seconds)
 			damage(creep, bomb.damage)
+
+
+## Coins earned during a wave, such as a Bank Robber's hits.
+func add_coins(amount: int) -> void:
+	coins += amount
+	changed.emit()
 
 
 ## Every creep within radius tiles of a point. For tower attacks.

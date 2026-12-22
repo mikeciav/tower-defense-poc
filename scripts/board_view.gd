@@ -19,6 +19,7 @@ const BASES := {
 	"speed_aura": preload("res://assets/towers/base_speed_aura.svg"),
 	"damage_aura": preload("res://assets/towers/base_damage_aura.svg"),
 	"freeze": preload("res://assets/towers/base_freeze.svg"),
+	"bank_robber": preload("res://assets/towers/base_bank_robber.svg"),
 }
 const TURRETS := {
 	"basic": preload("res://assets/towers/turret_basic.svg"),
@@ -29,6 +30,7 @@ const TURRETS := {
 	"speed_aura": preload("res://assets/towers/turret_speed_aura.svg"),
 	"damage_aura": preload("res://assets/towers/turret_damage_aura.svg"),
 	"freeze": preload("res://assets/towers/turret_freeze.svg"),
+	"bank_robber": preload("res://assets/towers/turret_bank_robber.svg"),
 }
 const BADGE_COLORS := {"speed": Color("5ec8ff"), "damage": Color("ff6b6b")}
 const UP := -PI / 2.0  # the angle turrets start at, and the direction their pictures point
@@ -39,6 +41,7 @@ const BOMBS := {  # what each splash tower throws
 }
 const BLAST_COLORS := {"cannon": Color("ff8c42"), "freeze": Color("8fdcff")}
 const SLOWED_TINT := Color("8fd0ff")
+const COIN_COLOR := Color("ffd23f")
 const BOMB_ARC := 1.2  # how high a half-second bomb flies at the top of its arc, in tiles; faster ones fly lower
 const TOWERS := {  # one picture for each type in GameConfig.tower_types
 	"basic": preload("res://assets/tower.svg"),
@@ -49,6 +52,7 @@ const TOWERS := {  # one picture for each type in GameConfig.tower_types
 	"speed_aura": preload("res://assets/speed_aura.svg"),
 	"damage_aura": preload("res://assets/damage_aura.svg"),
 	"freeze": preload("res://assets/freeze.svg"),
+	"bank_robber": preload("res://assets/bank_robber.svg"),
 }
 # The function that draws one attack, for each tower type. It gets the attack's dictionary from
 # _on_tower_attacked and how far through its life it is (1.0 = just fired, 0.0 = gone).
@@ -61,9 +65,10 @@ const EFFECTS := {
 	"speed_aura": "_draw_bolt",  # auras never attack; listed so every type has an entry
 	"damage_aura": "_draw_bolt",
 	"freeze": "_draw_launch",
+	"bank_robber": "_draw_steal",
 }
 # The laser's beam itself is drawn every frame from laser_beams(); its effect is just a flash per hit.
-const EFFECT_SECONDS := {"cannon": 0.12, "blast": 0.35, "railgun": 0.3, "sniper": 0.25, "laser": 0.15}  # how long an effect stays; SHOT_SECONDS otherwise
+const EFFECT_SECONDS := {"bank_robber": 0.5, "cannon": 0.12, "blast": 0.35, "railgun": 0.3, "sniper": 0.25, "laser": 0.15}  # how long an effect stays; SHOT_SECONDS otherwise
 const CREEPS := {  # one picture for each type in GameConfig.creep_types
 	"normal": preload("res://assets/creep_normal.svg"),
 	"tough": preload("res://assets/creep_tough.svg"),
@@ -312,6 +317,14 @@ func _draw_beam(beam: Dictionary) -> void:
 ## Each laser hit: a quick flash on the creep.
 func _draw_laser_hit(shot: Dictionary, life: float) -> void:
 	draw_circle(_to_pixels(shot.to), 10.0 + 4.0 * shot.power * life, Color(LASER_COLOR, life * 0.6))
+
+
+## The Bank Robber's hit: a thin line, then a coin floating up off the creep.
+func _draw_steal(shot: Dictionary, life: float) -> void:
+	draw_line(_to_pixels(shot.from), _to_pixels(shot.to), Color(COIN_COLOR, life), 3.0, true)
+	var coin := _to_pixels(shot.to) - Vector2(0, TILE_SIZE * 0.6 * (1.0 - life))
+	draw_circle(coin, 9.0, Color(Color("8a6d12"), life))
+	draw_circle(coin, 7.0, Color(COIN_COLOR, life))
 
 
 func _on_bomb_landed(at: Vector2, type: String) -> void:

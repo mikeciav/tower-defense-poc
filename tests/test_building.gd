@@ -210,7 +210,7 @@ func _test_towers_cannot_be_tapped_during_wave() -> void:
 
 func _test_menu_lists_every_type() -> void:
 	var types := GameConfig.new().tower_types.keys()
-	expect_eq(types.size(), 8, "eight tower types")
+	expect_eq(types.size(), 9, "nine tower types")
 	await _open_game(1000)
 	for tile in [Vector2i(0, 0), Vector2i(10, 0), Vector2i(0, 16), Vector2i(10, 16), Vector2i(5, 8)]:
 		await _tap_tile(tile)
