@@ -101,16 +101,17 @@ func aura_range(tower) -> float:
 	return config.tower_types[tower.type].options.aura_ranges[tower.level - 1]
 
 
-## The total bonus from every aura of this kind ("speed" or "damage") that reaches the tower.
+## The bonus from the strongest aura of this kind ("speed" or "damage") that reaches the tower.
+## Auras of the same kind don't add up, so piling copies around one tower doesn't pay.
 func aura_bonus(tower, kind: String) -> float:
-	var total := 0.0
+	var best := 0.0
 	for aura in towers:
 		var options: Dictionary = config.tower_types[aura.type].options
 		var offset: Vector2i = (aura.tile - tower.tile).abs()
 		# A square reach: up to aura_range tiles across, down or diagonally.
 		if options.get("aura") == kind and maxi(offset.x, offset.y) <= aura_range(aura):
-			total += options.aura_bonuses[aura.level - 1]
-	return total
+			best = maxf(best, options.aura_bonuses[aura.level - 1])
+	return best
 
 
 func range_for(tower) -> float:
