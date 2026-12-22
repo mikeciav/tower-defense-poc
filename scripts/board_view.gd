@@ -319,9 +319,8 @@ func _draw_laser_hit(shot: Dictionary, life: float) -> void:
 	draw_circle(_to_pixels(shot.to), 10.0 + 4.0 * shot.power * life, Color(LASER_COLOR, life * 0.6))
 
 
-## The Bank Robber's hit: a thin line, then a coin floating up off the creep.
+## The Bank Robber's hit: just a coin popping up off the creep, no shot trail.
 func _draw_steal(shot: Dictionary, life: float) -> void:
-	draw_line(_to_pixels(shot.from), _to_pixels(shot.to), Color(COIN_COLOR, life), 3.0, true)
 	var coin := _to_pixels(shot.to) - Vector2(0, TILE_SIZE * 0.6 * (1.0 - life))
 	draw_circle(coin, 9.0, Color(Color("8a6d12"), life))
 	draw_circle(coin, 7.0, Color(COIN_COLOR, life))
