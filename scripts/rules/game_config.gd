@@ -24,6 +24,11 @@ var waves: Array[Dictionary] = [
 	{"normal": 8, "fast": 15},
 	{"normal": 6, "tough": 12},
 	{"normal": 10, "fast": 10, "tough": 15},
+	{"normal": 12, "fast": 8, "tough": 8},
+	{"normal": 10, "fast": 15, "tough": 6},
+	{"normal": 8, "fast": 6, "tough": 16},
+	{"normal": 14, "fast": 14, "tough": 12},
+	{"normal": 16, "fast": 16, "tough": 20},
 ]
 # Later waves get tougher, so that a long maze beats a few rows of towers. Each wave after
 # growth_starts_after adds this share of a creep's base health: 0.4 means +40%, +80%, ...

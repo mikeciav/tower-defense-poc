@@ -26,7 +26,7 @@ func _test_default_types() -> void:
 
 func _test_default_waves() -> void:
 	var config := GameConfig.new()
-	expect_eq(config.waves.size(), 10, "ten waves")
+	expect_eq(config.waves.size(), 15, "fifteen waves")
 	var used := {}
 	for wave in config.waves:
 		used.merge(wave)
