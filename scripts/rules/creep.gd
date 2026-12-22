@@ -5,6 +5,7 @@ var type: String  # a key in GameConfig.creep_types
 var hp: int
 var speed: float
 var distance: float = 0.0  # tiles walked along the route
+var armor: int = 0  # taken off every hit, unless the attack pierces armor
 var slow: float = 0.0  # share of its speed it has lost, e.g. 0.3 walks at 70%
 var slow_left: float = 0.0  # seconds until the slow wears off
 

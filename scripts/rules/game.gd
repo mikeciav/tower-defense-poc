@@ -240,7 +240,9 @@ func _let_creep_enter() -> void:
 	_next_creep_in -= STEP
 	if _next_creep_in <= 0.0:
 		var type: String = _creeps_to_enter.pop_front()
-		creeps.append(Creep.new(type, config.creep_types[type], _health_scale()))
+		var creep := Creep.new(type, config.creep_types[type], _health_scale())
+		creep.armor = armor_for(type)
+		creeps.append(creep)
 		_next_creep_in += config.creep_interval
 
 
@@ -332,7 +334,7 @@ func _land_bombs() -> void:
 		for creep in creeps_near(bomb.to, bomb.radius):
 			if bomb.slow > 0.0:
 				creep.apply_slow(bomb.slow, bomb.slow_seconds)
-			damage(creep, bomb.damage)
+			damage(creep, bomb.damage, bomb.pierces_armor)
 
 
 ## Coins earned during a wave, such as a Bank Robber's hits.
@@ -346,11 +348,21 @@ func creeps_near(center: Vector2, radius: float) -> Array[Creep]:
 	return creeps.filter(func(creep: Creep) -> bool: return creep_position(creep).distance_to(center) <= radius)
 
 
-## Damages a creep, removing it once its health runs out. For tower attacks.
-func damage(creep: Creep, amount: int) -> void:
-	creep.hp -= amount
+## How much armor a creep of this type has when it enters during the current wave.
+func armor_for(type: String) -> int:
+	var from_wave := maxi(0, wave - config.armor_starts_after) * config.armor_per_wave
+	return from_wave + config.creep_types[type].armor
+
+
+## Damages a creep: armor comes off each hit unless the attack pierces it, but a hit always does
+## at least min_damage. A creep that dies is removed and pays its bounty. For tower attacks.
+func damage(creep: Creep, amount: int, pierces_armor: bool = false) -> void:
+	if not creeps.has(creep):
+		return  # already dead
+	creep.hp -= amount if pierces_armor else maxi(config.min_damage, amount - creep.armor)
 	if creep.hp <= 0:
 		creeps.erase(creep)
+		add_coins(config.creep_types[creep.type].bounty)
 
 
 func _lose_life() -> void:
