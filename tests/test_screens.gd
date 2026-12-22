@@ -12,6 +12,7 @@ func run_tests() -> void:
 	await _test_second_game_is_fresh()
 	await _test_long_frame_is_capped()
 	await _test_board_fits_on_screen()
+	await _test_test_mode_starts_rich()
 	_test_every_type_can_be_drawn()
 	_test_turrets_turn_to_their_last_target()
 	_test_laser_turret_tracks_its_creep()
@@ -98,6 +99,24 @@ func _test_long_frame_is_capped() -> void:
 	_main.game_screen._process(60.0)
 	expect_eq(game.lives, 5, "a long frame costs no lives")
 	expect_eq(game.phase, Game.Phase.WAVE, "the wave is still running")
+
+
+func _test_test_mode_starts_rich() -> void:
+	await _open()
+	var toggle: CheckButton = _main.home.get_node("%TestMode")
+	expect(not toggle.button_pressed, "off by default")
+	toggle.button_pressed = true
+	await _play()
+	expect_eq(_main.game_screen.game.coins, 10000, "test mode starts with 10,000 coins")
+	expect(_text("%WaveLabel").contains("Test"), "the game says it's test mode: %s" % _text("%WaveLabel"))
+	_play_wave()
+	await process_frame
+	expect(toggle.button_pressed, "still on for the next game")
+	toggle.button_pressed = false
+	await _play()
+	expect_eq(_main.game_screen.game.coins, GameConfig.new().starting_coins, "normal coins with it off")
+	expect(not _text("%WaveLabel").contains("Test"), "no test label in a normal game")
+	expect_eq(_main.config.starting_coins, GameConfig.new().starting_coins, "test mode never changes the real settings")
 
 
 func _test_board_fits_on_screen() -> void:

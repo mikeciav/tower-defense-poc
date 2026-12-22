@@ -12,8 +12,12 @@ const MARGIN := 8.0
 var game: Game
 
 
-func setup(new_game: Game) -> void:
+var test_mode := false
+
+
+func setup(new_game: Game, is_test: bool = false) -> void:
 	game = new_game
+	test_mode = is_test
 	game.changed.connect(_refresh)
 	game.finished.connect(finished.emit)
 	%BoardView.setup(game)
@@ -81,7 +85,7 @@ func _avoid_cutout() -> void:
 
 
 func _refresh() -> void:
-	%WaveLabel.text = "Wave %d/%d" % [game.wave, game.config.waves.size()]
+	%WaveLabel.text = "Wave %d/%d%s" % [game.wave, game.config.waves.size(), " (Test)" if test_mode else ""]
 	%LivesLabel.text = "Lives %d" % game.lives
 	%CoinsLabel.text = "Coins %d" % game.coins
 	%StartButton.text = "Start wave %d" % game.wave

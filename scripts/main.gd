@@ -2,6 +2,7 @@ extends Control
 ## Switches between the home screen and a running game.
 
 const GAME_SCREEN := preload("res://scenes/game_screen.tscn")
+const TEST_MODE_COINS := 10000
 
 var config := GameConfig.new()
 var game_screen: GameScreen  # null while on the home screen
@@ -28,7 +29,10 @@ func _start_game() -> void:
 	home.hide()
 	game_screen = GAME_SCREEN.instantiate()
 	add_child(game_screen)
-	game_screen.setup(Game.new(config))
+	var game := Game.new(config)
+	if home.test_mode():  # only this game's coins change, never the settings
+		game.coins = TEST_MODE_COINS
+	game_screen.setup(game, home.test_mode())
 	game_screen.finished.connect(_on_game_finished)
 
 
