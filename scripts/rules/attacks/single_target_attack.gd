@@ -21,7 +21,8 @@ func update(tower, game: Game) -> void:
 	var stats := game.stats_for(tower)
 	cooldown_left = stats.cooldown
 	game.tower_attacked.emit(tower.type, Vector2(tower.tile), game.creep_position(target), 1.0)
-	game.damage(target, stats.damage)
+	var options: Dictionary = game.config.tower_types[tower.type].options
+	game.damage(target, stats.damage, options.get("pierces_armor", false))
 	var coins: int = game.config.tower_types[tower.type].options.get("coins_per_hit", 0)
 	if coins > 0:  # the Bank Robber
 		game.add_coins(coins)

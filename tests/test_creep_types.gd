@@ -79,7 +79,7 @@ func _test_health_left() -> void:
 	var creep := Creep.new("tough", game.config.creep_types["tough"])
 	expect_eq(creep.health_left(), 1.0, "full health")
 	game.advance(0.1)
-	expect_eq(game.creeps[0].health_left(), 0.9, "one hit of 10 from 100")
+	expect_eq(game.creeps[0].health_left(), 0.92, "one hit of 10, less 2 armor, from 100")
 
 
 func _test_later_waves_are_tougher() -> void:

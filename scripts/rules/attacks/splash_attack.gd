@@ -27,3 +27,4 @@ func update(tower, game: Game) -> void:
 	var slow: float = options.slows[tower.level - 1] if options.has("slows") else 0.0
 	game.launch(Bomb.new(Vector2(tower.tile), landing, options.bomb_seconds, stats.damage, options.splash_radius,
 		tower.type, slow, options.get("slow_seconds", 0.0)))
+	game.bombs[-1].pierces_armor = options.get("pierces_armor", false)

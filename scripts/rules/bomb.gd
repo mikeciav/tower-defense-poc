@@ -12,6 +12,7 @@ var radius: float
 var type: String  # the tower type that fired it, for drawing
 var slow: float = 0.0  # 0 for no slow
 var slow_seconds: float = 0.0
+var pierces_armor := false
 
 
 func _init(launch: Vector2, landing: Vector2, seconds: float, hit: int, blast_radius: float,

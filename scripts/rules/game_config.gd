@@ -6,11 +6,12 @@ var lives: int = 5
 var starting_coins: int = 70
 var round_reward: int = 30        # coins for finishing a round
 
-# Health and speed (tiles per second). A new type also needs a picture in BoardView.CREEPS.
+# Health, speed (tiles per second), extra armor and bounty (coins per kill). A new type also
+# needs a picture in BoardView.CREEPS.
 var creep_types: Dictionary[String, CreepType] = {
-	"normal": CreepType.new(50, 2.0),
-	"tough": CreepType.new(100, 1.4),
-	"fast": CreepType.new(35, 5.0),
+	"normal": CreepType.new(50, 2.0, 0, 1),
+	"tough": CreepType.new(100, 1.4, 2, 2),
+	"fast": CreepType.new(35, 5.0, 0, 1),
 }
 # How many of each type enter in each wave. They're mixed together evenly.
 var waves: Array[Dictionary] = [
@@ -35,6 +36,13 @@ var waves: Array[Dictionary] = [
 var health_growth: float = 0.4
 var growth_starts_after: int = 5
 var creep_interval: float = 0.65   # seconds between creeps
+# Armor is taken off every hit, so many small hits fall off in later waves while big hits
+# barely notice. After armor_starts_after, armor goes up by 1 every armor_every_waves waves,
+# starting with the very next wave, on top of the creep type's extra armor. A hit always does at
+# least min_damage.
+var armor_starts_after: int = 5
+var armor_every_waves: int = 2
+var min_damage: int = 1
 
 # Every kind of tower: name, range in tiles, and levels. Building buys level 1; each later level
 # is an upgrade. A level is cost, damage, seconds between attacks. Each type also needs a class
@@ -79,14 +87,14 @@ var tower_types: Dictionary[String, TowerType] = {
 		TowerLevel.new(25, 4, 1.6),
 		TowerLevel.new(35, 6, 1.4),
 		TowerLevel.new(50, 8, 1.2),
-	] as Array[TowerLevel], {splash_radius = 2.0, bomb_seconds = 0.25, slows = [0.3, 0.4, 0.5], slow_seconds = 5.0}),
+	] as Array[TowerLevel], {splash_radius = 2.0, bomb_seconds = 0.25, slows = [0.3, 0.4, 0.5], slow_seconds = 5.0, pierces_armor = true}),
 	# Hits one creep for very little, but steals coins_per_hit coins with every hit. Upgrades only
 	# make it attack faster.
 	"bank_robber": TowerType.new("Bank Robber", 2.0, [
 		TowerLevel.new(30, 3, 1.3),
 		TowerLevel.new(40, 3, 0.95),
 		TowerLevel.new(50, 3, 0.7),
-	] as Array[TowerLevel], {coins_per_hit = 1}),
+	] as Array[TowerLevel], {coins_per_hit = 1, pierces_armor = true}),
 	# Auras never attack (damage and cooldown are unused). Each buffs every other non-aura tower up
 	# to aura_ranges[level - 1] tiles away in any direction, diagonals included (a square), by
 	# aura_bonuses[level - 1]: more attacks per second for "speed", more damage for "damage".
