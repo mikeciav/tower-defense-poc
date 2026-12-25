@@ -37,10 +37,11 @@ var health_growth: float = 0.4
 var growth_starts_after: int = 5
 var creep_interval: float = 0.65   # seconds between creeps
 # Armor is taken off every hit, so many small hits fall off in later waves while big hits
-# barely notice. Each wave after armor_starts_after adds armor_per_wave, on top of the creep
-# type's extra armor. A hit always does at least min_damage.
+# barely notice. After armor_starts_after, armor goes up by 1 every armor_every_waves waves,
+# starting with the very next wave, on top of the creep type's extra armor. A hit always does at
+# least min_damage.
 var armor_starts_after: int = 5
-var armor_per_wave: int = 1
+var armor_every_waves: int = 2
 var min_damage: int = 1
 
 # Every kind of tower: name, range in tiles, and levels. Building buys level 1; each later level

@@ -350,7 +350,8 @@ func creeps_near(center: Vector2, radius: float) -> Array[Creep]:
 
 ## How much armor a creep of this type has when it enters during the current wave.
 func armor_for(type: String) -> int:
-	var from_wave := maxi(0, wave - config.armor_starts_after) * config.armor_per_wave
+	var waves_past := maxi(0, wave - config.armor_starts_after)
+	var from_wave := ceili(float(waves_past) / config.armor_every_waves)  # 1 as soon as it starts
 	return from_wave + config.creep_types[type].armor
 
 

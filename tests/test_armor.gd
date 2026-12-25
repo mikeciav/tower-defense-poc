@@ -14,7 +14,7 @@ func run_tests() -> void:
 
 func _test_armor_by_wave_and_type() -> void:
 	var game := Game.new()
-	var expected := {1: 0, 5: 0, 6: 1, 10: 5, 15: 10}
+	var expected := {1: 0, 5: 0, 6: 1, 7: 1, 8: 2, 9: 2, 10: 3, 15: 5}
 	for wave in expected:
 		game.wave = wave
 		expect_eq(game.armor_for("normal"), expected[wave], "normal armor at wave %d" % wave)

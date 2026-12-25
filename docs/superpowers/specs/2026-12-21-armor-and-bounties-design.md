@@ -8,7 +8,7 @@
 **From the owner:** go with flat armor; add more economy with a coin for every creep killed.
 
 *Claude's calls, approved by the owner:*
-- **Armor** subtracts from every hit: 0 for waves 1-5, then +1 per wave after wave 5 (10 at wave 15). Tough creeps have +2 more at any wave. Every hit still does at least 1 damage.
+- **Armor** subtracts from every hit: 0 for waves 1-5, then +1 every 2 waves: 1 at waves 6-7, 2 at 8-9, up to 5 at wave 15. (First tried at +1 every wave; the owner halved it after the balance search found no winning plan.) Tough creeps have +2 more at any wave. Every hit still does at least 1 damage.
 - **The freeze tower and Bank Robber pierce armor,** since their job isn't damage. The laser's ramp climbs over armor on its own.
 - **Bounties:** 1 coin for killing a normal or fast creep, 2 for a tough one. Leaked creeps pay nothing.
 - **Round reward** stays 30 until the balance search says otherwise.
